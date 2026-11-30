@@ -20,7 +20,7 @@ class AiSettingsView extends StatefulWidget {
   State<AiSettingsView> createState() => _AiSettingsViewState();
 }
 
-/// TPR Research's web server (tools/claude_extension/server/web.js).
+/// TPR Research's web server.
 const _webConnector = 'https://tpr.americanmonk.org/mcp';
 
 class _AiSettingsViewState extends State<AiSettingsView> {
