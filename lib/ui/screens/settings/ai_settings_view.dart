@@ -8,8 +8,7 @@ import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:tipitaka_pali/ui/dialogs/claude_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/antigravity_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/codex_extension_dialog.dart';
-import 'package:tipitaka_pali/services/claude_share.dart';
-import 'package:tipitaka_pali/services/update_check.dart';
+import 'package:tipitaka_pali/services/tpr_research.dart';
 import 'package:tipitaka_pali/ui/screens/settings/general_settings_view.dart'
     show SettingInfoButton;
 
@@ -21,7 +20,7 @@ class AiSettingsView extends StatefulWidget {
 }
 
 /// TPR Research's web server.
-const _webConnector = 'https://tpr.americanmonk.org/mcp';
+const _webConnector = TprResearch.url;
 
 class _AiSettingsViewState extends State<AiSettingsView> {
   final _formKey = GlobalKey<FormState>();
@@ -30,12 +29,6 @@ class _AiSettingsViewState extends State<AiSettingsView> {
   late final TextEditingController _openRouterHeavyModelController;
   late final TextEditingController _openRouterLightModelController;
 
-  /// TPR Research's installed version, read once as the settings open.
-  final Future<String?> _claudeExtension = ClaudeShare.extensionVersion();
-  final Future<String?> _codexExtension =
-      ClaudeShare.extensionVersion(host: 'codex');
-  final Future<String?> _antigravityExtension =
-      ClaudeShare.extensionVersion(host: 'antigravity');
 
   bool _isFetchingModels = false;
   List<String> _geminiModels = [];
@@ -772,8 +765,8 @@ class _AiSettingsViewState extends State<AiSettingsView> {
                     'Papers are kept on the server and may be shared, without '
                     'names, in the TPR Research library after review. '
                     'Privacy: americanmonk.org/privacy-policy-for-tpr-research\n\n'
-                    'For reports of your own reading and vocabulary, use a '
-                    'desktop setup below instead.'),
+                    'The setups below add it to Claude, ChatGPT or Gemini '
+                    'for you.'),
               ],
             ),
             subtitle: const SelectableText(_webConnector),
@@ -787,128 +780,60 @@ class _AiSettingsViewState extends State<AiSettingsView> {
               child: const Text('Copy'),
             ),
           ),
-          // Desktop only: Claude Desktop runs on macOS and Windows.
-          if (ClaudeExtensionDialog.available)
-            ListTile(
-              leading: const Icon(Icons.auto_stories_outlined),
-              title: Row(
-                children: [
-                  const Flexible(child: Text('Claude Desktop setup')),
-                  const SettingInfoButton(
-                      'Adds TPR Research to the Claude Desktop app '
-                      '(claude.ai/download). Claude can then read the books '
-                      'in this TPR and make research papers with Pāḷi quotes '
-                      'and TPR links, reading reports, and vocabulary reviews '
-                      'of the words you looked up. TPR\'s files are only read, '
-                      'never changed.\n\nWorks with a free Claude account; a '
-                      'paid plan gives more room for long papers.'),
-                ],
-              ),
-              subtitle: FutureBuilder<String?>(
-                future: _claudeExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  if (have == null) return const SizedBox.shrink();
-                  final latest = UpdateCheck.tprResearchLatest;
-                  return Text(UpdateCheck.isOlder(have, latest)
-                      ? 'Update available: $latest (you have $have)'
-                      : 'Set up ✓ (TPR Research $have)');
-                },
-              ),
-              trailing: FutureBuilder<String?>(
-                future: _claudeExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  final update = have != null &&
-                      UpdateCheck.isOlder(have, UpdateCheck.tprResearchLatest);
-                  return OutlinedButton(
-                    onPressed: () => ClaudeExtensionDialog.show(context),
-                    child: Text(update ? 'Update' : 'Set up'),
-                  );
-                },
-              ),
-            ),
-          // The same, for Codex (OpenAI's app).
+          _setupRow(
+            app: 'claude',
+            title: 'Claude setup',
+            info: 'Adds TPR Research to Claude: Claude Desktop, claude.ai and '
+                'the phone app, with your Claude account. TPR copies the '
+                'address and opens Claude\'s connectors page, where you paste '
+                'it. Works with a free Claude account.',
+            show: ClaudeExtensionDialog.show,
+          ),
           if (CodexExtensionDialog.available)
-            ListTile(
-              leading: const Icon(Icons.auto_stories_outlined),
-              title: Row(
-                children: [
-                  const Flexible(child: Text('ChatGPT (Codex) setup')),
-                  const SettingInfoButton(
-                      'Adds TPR Research to Codex in the ChatGPT desktop app '
-                      '(chatgpt.com/codex). It can then read the books in '
-                      'this TPR and make research papers with Pāḷi quotes '
-                      'and TPR links, reading reports, and vocabulary reviews '
-                      'of the words you looked up. TPR\'s files are only read, '
-                      'never changed.'),
-                ],
-              ),
-              subtitle: FutureBuilder<String?>(
-                future: _codexExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  if (have == null) return const SizedBox.shrink();
-                  final latest = UpdateCheck.tprResearchLatest;
-                  return Text(UpdateCheck.isOlder(have, latest)
-                      ? 'Update available: $latest (you have $have)'
-                      : 'Set up ✓ (TPR Research $have)');
-                },
-              ),
-              trailing: FutureBuilder<String?>(
-                future: _codexExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  final update = have != null &&
-                      UpdateCheck.isOlder(have, UpdateCheck.tprResearchLatest);
-                  return OutlinedButton(
-                    onPressed: () => CodexExtensionDialog.show(context),
-                    child: Text(update ? 'Update' : 'Set up'),
-                  );
-                },
-              ),
+            _setupRow(
+              app: 'codex',
+              title: 'ChatGPT (Codex) setup',
+              info: 'Adds TPR Research to Codex in the ChatGPT desktop app '
+                  '(chatgpt.com/codex): TPR writes its address in Codex\'s '
+                  'settings. Nothing is installed.',
+              show: CodexExtensionDialog.show,
             ),
-          // The same, for Google Antigravity.
           if (AntigravityExtensionDialog.available)
-            ListTile(
-              leading: const Icon(Icons.auto_stories_outlined),
-              title: Row(
-                children: [
-                  const Flexible(child: Text('Gemini (Antigravity) setup')),
-                  const SettingInfoButton(
-                      'Adds TPR Research to Gemini in Google Antigravity '
-                      '(antigravity.google). It can then read the books in '
-                      'this TPR and make research papers with Pāḷi quotes '
-                      'and TPR links, reading reports, and vocabulary reviews '
-                      'of the words you looked up. TPR\'s files are only read, '
-                      'never changed.'),
-                ],
-              ),
-              subtitle: FutureBuilder<String?>(
-                future: _antigravityExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  if (have == null) return const SizedBox.shrink();
-                  final latest = UpdateCheck.tprResearchLatest;
-                  return Text(UpdateCheck.isOlder(have, latest)
-                      ? 'Update available: $latest (you have $have)'
-                      : 'Set up ✓ (TPR Research $have)');
-                },
-              ),
-              trailing: FutureBuilder<String?>(
-                future: _antigravityExtension,
-                builder: (context, snap) {
-                  final have = snap.data;
-                  final update = have != null &&
-                      UpdateCheck.isOlder(have, UpdateCheck.tprResearchLatest);
-                  return OutlinedButton(
-                    onPressed: () => AntigravityExtensionDialog.show(context),
-                    child: Text(update ? 'Update' : 'Set up'),
-                  );
-                },
-              ),
+            _setupRow(
+              app: 'antigravity',
+              title: 'Gemini (Antigravity) setup',
+              info: 'Adds TPR Research to Gemini in Google Antigravity '
+                  '(antigravity.google): TPR writes its address in '
+                  'Antigravity\'s settings. Nothing is installed.',
+              show: AntigravityExtensionDialog.show,
             ),
         ],
+      ),
+    );
+  }
+
+  /// One app's TPR Research setup: what it does, whether it is done, and
+  /// the button.
+  Widget _setupRow(
+      {required String app,
+      required String title,
+      required String info,
+      required Future<void> Function(BuildContext) show}) {
+    return ListTile(
+      leading: const Icon(Icons.auto_stories_outlined),
+      title: Row(
+        children: [
+          Flexible(child: Text(title)),
+          SettingInfoButton(info),
+        ],
+      ),
+      subtitle: TprResearch.isSetUp(app) ? const Text('Set up ✓') : null,
+      trailing: OutlinedButton(
+        onPressed: () async {
+          await show(context);
+          if (mounted) setState(() {});
+        },
+        child: const Text('Set up'),
       ),
     );
   }

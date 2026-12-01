@@ -16,11 +16,9 @@ import 'package:tipitaka_pali/utils/platform_info.dart';
 import 'package:tipitaka_pali/utils/pali_script.dart';
 import 'package:tipitaka_pali/services/provider/script_language_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:tipitaka_pali/ui/dialogs/claude_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/antigravity_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/codex_extension_dialog.dart';
-import 'package:tipitaka_pali/services/claude_share.dart';
-import 'package:tipitaka_pali/services/update_check.dart';
+import 'package:tipitaka_pali/services/tpr_research.dart';
 
 class AiSearchPage extends StatefulWidget {
   final String query;
@@ -34,14 +32,8 @@ class AiSearchPage extends StatefulWidget {
 class _AiSearchPageState extends State<AiSearchPage> {
   late final TextEditingController _queryController;
 
-  /// TPR Research's version when it is set up in Claude Desktop.
-  String? _claudeVersion;
 
-  /// The same when it is set up in Codex.
-  String? _codexVersion;
 
-  /// The same when it is set up in Antigravity.
-  String? _antigravityVersion;
   final List<String> _logs = [];
   bool _isSearching = false;
   bool _hasSearched = false;
@@ -65,21 +57,6 @@ class _AiSearchPageState extends State<AiSearchPage> {
     });
 
     _queryController = TextEditingController(text: widget.query);
-    if (ClaudeExtensionDialog.available) {
-      ClaudeShare.extensionVersion().then((v) {
-        if (mounted && v != null) setState(() => _claudeVersion = v);
-      });
-    }
-    if (CodexExtensionDialog.available) {
-      ClaudeShare.extensionVersion(host: 'codex').then((v) {
-        if (mounted && v != null) setState(() => _codexVersion = v);
-      });
-    }
-    if (AntigravityExtensionDialog.available) {
-      ClaudeShare.extensionVersion(host: 'antigravity').then((v) {
-        if (mounted && v != null) setState(() => _antigravityVersion = v);
-      });
-    }
     _focusNode = FocusNode(
       onKeyEvent: (FocusNode node, KeyEvent event) {
         if (event is KeyDownEvent) {
@@ -135,14 +112,13 @@ class _AiSearchPageState extends State<AiSearchPage> {
     }
   }
 
-  /// Opens Claude Desktop with the question typed in, asking it to answer
-  /// from the reader's TPR books (TPR Research extension). Claude in the
-  /// browser if the app is not there.
   void _sendToTpr() {
     FocusScope.of(context).unfocus();
     _runAiSearch();
   }
 
+  /// Opens Claude Desktop with the question typed in, asking it to answer
+  /// with TPR Research. Claude in the browser if the app is not there.
   Future<void> _askClaude() async {
     final query = _queryController.text.trim();
     if (query.isEmpty) {
@@ -150,8 +126,7 @@ class _AiSearchPageState extends State<AiSearchPage> {
           const SnackBar(content: Text('Type a question first.')));
       return;
     }
-    final prompt = 'Using TPR Research, search my TPR books and answer: '
-        '$query\n\nQuote the Pāḷi with its translation and TPR links.';
+    final prompt = TprResearch.prompt(query);
     final q = Uri.encodeQueryComponent(prompt);
     if (!await launchUrl(Uri.parse('claude://claude.ai/new?q=$q'))) {
       await launchUrl(Uri.parse('https://claude.ai/new?q=$q'),
@@ -598,9 +573,9 @@ No App Liability: The developer of this application is not responsible for any a
                           // With TPR Research set up in Claude Desktop: two
                           // ways to ask, TPR's own AI search above, Claude
                           // below. Otherwise the one send button.
-                          if (_claudeVersion == null &&
-                              _codexVersion == null &&
-                              _antigravityVersion == null)
+                          if (!TprResearch.isSetUp('claude') &&
+                              !TprResearch.isSetUp('codex') &&
+                              !TprResearch.isSetUp('antigravity'))
                             IconButton.filled(
                               icon: const Icon(Icons.send),
                               onPressed: _isSearching ? null : _sendToTpr,
@@ -618,7 +593,7 @@ No App Liability: The developer of this application is not responsible for any a
                                 child: const Text('TPR'),
                               ),
                             ),
-                            if (_claudeVersion != null) ...[
+                            if (TprResearch.isSetUp('claude')) ...[
                               const SizedBox(height: 8),
                               Tooltip(
                                 message: 'Search with Claude Desktop',
@@ -637,7 +612,7 @@ No App Liability: The developer of this application is not responsible for any a
                                 ),
                               ),
                             ],
-                            if (_codexVersion != null) ...[
+                            if (TprResearch.isSetUp('codex')) ...[
                               const SizedBox(height: 8),
                               Tooltip(
                                 message: 'Search with ChatGPT (Codex)',
@@ -655,7 +630,7 @@ No App Liability: The developer of this application is not responsible for any a
                                 ),
                               ),
                             ],
-                            if (_antigravityVersion != null) ...[
+                            if (TprResearch.isSetUp('antigravity')) ...[
                               const SizedBox(height: 8),
                               Tooltip(
                                 message: 'Search with Gemini (Antigravity)',
@@ -677,45 +652,6 @@ No App Liability: The developer of this application is not responsible for any a
                       ),
                     ],
                   ),
-                  // A newer TPR Research is out (messages.json): offered
-                  // here too, where the Claude button is used.
-                  if (_claudeVersion != null &&
-                      UpdateCheck.isOlder(
-                          _claudeVersion!, UpdateCheck.tprResearchLatest))
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.system_update_alt, size: 18),
-                        label: Text('Update TPR Research '
-                            '(${UpdateCheck.tprResearchLatest})'),
-                        onPressed: () => ClaudeExtensionDialog.show(context),
-                      ),
-                    ),
-                  if (_codexVersion != null &&
-                      UpdateCheck.isOlder(
-                          _codexVersion!, UpdateCheck.tprResearchLatest))
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.system_update_alt, size: 18),
-                        label: Text('Update TPR Research for ChatGPT '
-                            '(${UpdateCheck.tprResearchLatest})'),
-                        onPressed: () => CodexExtensionDialog.show(context),
-                      ),
-                    ),
-                  if (_antigravityVersion != null &&
-                      UpdateCheck.isOlder(
-                          _antigravityVersion!, UpdateCheck.tprResearchLatest))
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.system_update_alt, size: 18),
-                        label: Text('Update TPR Research for Gemini '
-                            '(${UpdateCheck.tprResearchLatest})'),
-                        onPressed: () =>
-                            AntigravityExtensionDialog.show(context),
-                      ),
-                    ),
                 ],
               ),
             ),
