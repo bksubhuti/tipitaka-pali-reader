@@ -26,6 +26,12 @@ import 'package:tipitaka_pali/app.dart';
 ///   has no break after its last page, so the reader stops that page where
 ///   the next volume begins (`SentencePageContentRepository
 ///   ._nextVolumeStart`). Fix: give each such volume an end break.
+/// * Missing `page_break` index (#345). Contents of later volumes look up
+///   the first break by position, and without an index older SQLite (iOS,
+///   3.45) scanned all 58,000 rows per heading: 20–50 s. The app builds
+///   `ext.idx_break_pos` on (book_id, para_id, line_id) at startup
+///   (`DatabaseHelper._sentenceIndexes`). Fix: ship the index in
+///   tpr_extension.db; the startup line can stay (IF NOT EXISTS).
 ///
 /// Known faults the app copes with unpatched, to fix in the same release:
 ///

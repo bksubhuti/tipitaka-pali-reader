@@ -17,6 +17,9 @@ in the databases, then delete its entry and its code.
   froze the reader: the Play ANRs of 3.0.x–3.1.x. Patched 2026-11-02.
 - **X-ray link terms** read from the bold, since `book_links` has no word.
 - **Volume ends**: a volume's last page has no end break.
+- **`page_break` index** (#345): built at startup as `ext.idx_break_pos`
+  on (book_id, para_id, line_id); without it some contents took 20–50 s on
+  iOS. Ship it in tpr_extension.db. Patched 2026-12-01.
 - **`tika_sa_05`**: a stray page 32 on paragraph 1 (not patched; harmless).
 
 ## Merging cloud bookmarks across devices
