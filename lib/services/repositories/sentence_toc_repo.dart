@@ -32,6 +32,13 @@ class SentenceTocRepository implements TocRepository {
   @override
   Future<List<Toc>> getTocs(String bookID) async {
     final db = await databaseProvider.database;
+    // Books that are not in ePitaka (chanting books and other downloaded
+    // packages) have no headings there; their contents are in `tocs`.
+    final inEpitaka = await db.rawQuery(
+        'SELECT 1 FROM ext.page_break WHERE tpr_book = ? LIMIT 1', [bookID]);
+    if (inEpitaka.isEmpty) {
+      return TocDatabaseRepository(databaseProvider).getTocs(bookID);
+    }
     final rows = await db.rawQuery('''
       SELECT h.title, h.level, h.book_id, h.para_id,
         COALESCE((SELECT b.tpr_page FROM ext.page_break b
