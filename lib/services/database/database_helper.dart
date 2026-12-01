@@ -236,7 +236,7 @@ class DatabaseHelper {
   /// book and paragraph, and without `idx_sentence` that is a scan of more
   /// than a million rows each time.
   ///
-  /// Built once. Afterwards this is four cheap lookups against sqlite_master.
+  /// Built once. Afterwards this is one cheap lookup against sqlite_master.
   static const _sentenceIndexes = {
     'idx_sentence': 'CREATE INDEX IF NOT EXISTS epi.idx_sentence '
         'ON sentences(book_id, para_id, line_id)',
@@ -246,12 +246,18 @@ class DatabaseHelper {
         'ON book_links(src_book, src_para)',
     'idx_link_dst': 'CREATE INDEX IF NOT EXISTS epi.idx_link_dst '
         'ON book_links(dst_book, dst_para)',
+    // The contents of a book that is a later volume of an ePitaka book look
+    // up its first page break by position; without this each heading scanned
+    // all of page_break, and some contents took 20–50 s (#345).
+    'idx_break_pos': 'CREATE INDEX IF NOT EXISTS ext.idx_break_pos '
+        'ON page_break(book_id, para_id, line_id)',
   };
 
   static Future<void> _ensureSentenceIndexes(Database db) async {
     try {
       final have = (await db.rawQuery(
-              "SELECT name FROM epi.sqlite_master WHERE type='index'"))
+              "SELECT name FROM epi.sqlite_master WHERE type='index' "
+              "UNION SELECT name FROM ext.sqlite_master WHERE type='index'"))
           .map((r) => r['name'] as String)
           .toSet();
       final missing = _sentenceIndexes.entries
