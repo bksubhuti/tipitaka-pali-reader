@@ -1142,6 +1142,49 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
         romanText: text);
   }
 
+  static final _headingTag =
+      RegExp(r'<(h[1-6])([^>]*)>(.*?)</\1>', dotAll: true);
+
+  // Tags go without a space: a heading is "<span>Pāḷi</span> (<span>English
+  // </span>)", whose text is "Pāḷi (English)".
+  static String _plainHeading(String html) => html
+      .replaceAll(RegExp(r'<br\s*/?>'), ' ')
+      .replaceAll(anyHtmlTag, '')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .toLowerCase();
+
+  /// [content] with the first heading whose whole text is [title] marked as
+  /// the place to land; null when no heading is.
+  String? _markHeading(String content, String title, String highlightClass) {
+    final want = _plainHeading(title);
+    if (want.isEmpty) return null;
+    for (final m in _headingTag.allMatches(content)) {
+      if (_plainHeading(m[3]!) != want) continue;
+      return content.replaceRange(
+          m.start,
+          m.end,
+          '<${m[1]}${m[2]}><span id="$kGotoID" class="$highlightClass">'
+          '${m[3]}</span></${m[1]}>');
+    }
+    // A page is drawn in chunks (more of them at a larger font). When the
+    // heading is in another chunk of this page, this one is left as it is:
+    // matched word by word it lit the title's words here too and could take
+    // the scroll from the heading.
+    final chunks = _readerViewController.chunks;
+    for (final c in chunks) {
+      if (c.pageNumber != widget.pageNumber) continue;
+      for (final m in _headingTag.allMatches(c.htmlContent)) {
+        if (_plainHeading(_inReadingScript(_plainHeading(m[3]!))) == want) {
+          return content;
+        }
+      }
+    }
+    return null;
+  }
+
   String _addHighlight(String content, String textToHighlight,
       {highlightClass = "highlighted", addId = true}) {
     // Nothing to find. Searching for "" matches between every character and
@@ -1164,6 +1207,16 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
 
     // Convert search term to current script
     final scriptTextToHighlight = _inReadingScript(textToHighlight);
+
+    // A whole heading, as a contents entry gives it: that heading is marked
+    // and landed on. Taken word by word, a long title such as "Maṅgala Sutta
+    // (Great Discourse On Blessings)" lit every "maṅgalaṃ" and "on" in the
+    // sutta and landed among them, further down the page.
+    if (addId) {
+      final heading = _markHeading(content, scriptTextToHighlight,
+          highlightClass.toString());
+      if (heading != null) return heading;
+    }
 
     // ==============================
     // PREFIX and DISTANCE modes:
