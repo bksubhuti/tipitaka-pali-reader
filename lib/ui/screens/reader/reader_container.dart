@@ -1,4 +1,5 @@
 import '../../widgets/update_button.dart';
+import 'package:tipitaka_pali/ui/widgets/tpr_research_card.dart';
 import 'widgets/quote_of_day.dart';
 import 'widgets/home_shortcuts.dart';
 import 'dart:io';
@@ -373,6 +374,8 @@ class _ReaderContainerState extends State<ReaderContainer> {
                 children: [
                   // A newer build in the store: a small button above the quote.
                   const UpdateButton(),
+                  // TPR Research on the web, until put in the bin.
+                  const TprResearchCard(),
                   // Today's quote is a card: a tap opens the book where it is
                   // from.
                   const QuoteOfDayCard(),
