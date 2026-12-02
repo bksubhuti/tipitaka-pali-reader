@@ -30,6 +30,21 @@
   </description>
 
   <releases>
+    <release version="3.1.10+141" date="2026-12-02">
+      <description>
+        <p>
+          TPR Research now runs on the web: Claude, ChatGPT and Gemini research the Tipiṭaka with nothing to install.
+        </p>
+        <ul>
+          <li>Settings › AI: the Claude, ChatGPT (Codex) and Gemini (Antigravity) setups only add the TPR Research address; no download, no copy of the books</li>
+          <li>Papers come back as PDF, web page and Markdown links; good ones go into the public TPR Research library</li>
+          <li>Home: a TPR Research card with the library and setup</li>
+          <li>Chanting books and other downloaded books show their contents, and contents entries land on their heading at any font size</li>
+          <li>Faster contents for some second volumes, which took up to a minute</li>
+          <li>Hindi translation fixes</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1.9+140" date="2026-11-26">
       <description>
         <p>
