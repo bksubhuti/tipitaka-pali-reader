@@ -12,8 +12,8 @@ finish-args:
   - --share=network
   - --filesystem=xdg-documents
   - --filesystem=xdg-download
-  # TPR Research for ChatGPT (Codex) and Gemini (Antigravity): papers go in
-  # ~/TPR, and TPR adds its server to each app's settings.
+  # TPR Research for ChatGPT (Codex) and Gemini (Antigravity): TPR writes the
+  # TPR Research server's address into each app's settings file.
   - --filesystem=~/.codex:create
   - --filesystem=~/.gemini/config:create
 modules:
