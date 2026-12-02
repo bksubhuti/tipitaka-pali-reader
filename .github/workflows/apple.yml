@@ -60,7 +60,9 @@ env:
 
 jobs:
   build:
-    runs-on: macos-26
+    # GitHub's Xcode 27 image (macOS 27): the macos-26 pool often had no
+    # machine free (Dec 2026), and Xcode 27 is what App Store Connect wants.
+    runs-on: xcode-27
     # The signing secrets are kept in this environment, and a run waits
     # for the owner's approval before it can use them.
     environment: apple
