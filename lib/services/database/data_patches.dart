@@ -32,6 +32,14 @@ import 'package:tipitaka_pali/app.dart';
 ///   `ext.idx_break_pos` on (book_id, para_id, line_id) at startup
 ///   (`DatabaseHelper._sentenceIndexes`). Fix: ship the index in
 ///   tpr_extension.db; the startup line can stay (IF NOT EXISTS).
+/// * "Q " before translations (ePitaka's data, not ours). 678,156 of the
+///   1,265,938 Hindi sentences (127 of 286 books, epitaka_hi.zip of
+///   2026-11-06) begin with a literal "Q ", which the reader showed. A
+///   language is copied without it ([translationColumn]), and a file
+///   installed before this is cleaned once in the background
+///   (`DatabaseHelper.cleanLanguageFiles`, marked by `user_version`).
+///   Fix: ask ePitaka to drop it; the code can stay while any language
+///   file could still hold it.
 ///
 /// Known faults the app copes with unpatched, to fix in the same release:
 ///
@@ -43,6 +51,32 @@ class DataPatches {
   /// The ePitaka books whose rows were changed when the database was last
   /// opened, for the search index to be brought up to date for them.
   static List<String> changedBooks = const [];
+
+  /// The `user_version` of a language file that has had the fixes below.
+  /// An older file is cleaned once, then marked with it.
+  static const languageFileVersion = 1;
+
+  /// A translation column as it should be shown: without the "Q " that
+  /// begins half the Hindi sentences.
+  static String translationColumn(String column) =>
+      "CASE WHEN $column GLOB 'Q *' THEN substr($column, 3) ELSE $column END";
+
+  /// Cleans an attached language file installed before the fixes, once.
+  /// Returns the rows changed.
+  static Future<int> cleanLanguage(Database db, String code) async {
+    final schema = 'lang_$code';
+    final version = await db.rawQuery('PRAGMA $schema.user_version');
+    if ((version.first.values.first as int? ?? 0) >= languageFileVersion) {
+      return 0;
+    }
+    final n = await db.rawUpdate(
+        'UPDATE $schema.sentences '
+        "SET translation = substr(translation, 3) "
+        "WHERE translation GLOB 'Q *'");
+    await db.execute('PRAGMA $schema.user_version = $languageFileVersion');
+    if (n > 0) myLogger.i('data patch: $code translations lost "Q " ($n rows)');
+    return n;
+  }
 
   /// Applies the SQL patches to the attached databases. Run on every open;
   /// a patch that finds nothing to change costs one indexed query.

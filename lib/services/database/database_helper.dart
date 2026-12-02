@@ -83,6 +83,7 @@ class DatabaseHelper {
     // with it, and the index built next should have them in.
     _setupChain = ExtensionPackages.reapplyIfNeeded(onProgress: report)
         .catchError((Object e) => myLogger.e('packages not applied: $e'))
+        .then((_) => helper.cleanLanguageFiles())
         .then((_) => helper.buildSentenceFtsIfNeeded(
           onProgress: report,
     )).then((_) => DataPatches.changedBooks.isEmpty
@@ -452,6 +453,20 @@ class DatabaseHelper {
 
   /// Brings the search index up to date for the ePitaka [books], after an
   /// extension package has added, changed or removed their pages.
+  /// Cleans each attached language file installed before the current fixes
+  /// (see [DataPatches.cleanLanguage]). Once per file, in the background:
+  /// the Hindi one rewrites 678,000 rows, too long to hold up opening.
+  Future<void> cleanLanguageFiles() => _serial(() async {
+        final db = await database;
+        for (final code in installedLanguages) {
+          try {
+            await DataPatches.cleanLanguage(db, code);
+          } catch (e) {
+            myLogger.e('could not clean language $code: $e');
+          }
+        }
+      });
+
   Future<int> reindexBooks(List<String> books) => _serial(() async {
         final db = await database;
         final languages = [...installedLanguages]..sort();

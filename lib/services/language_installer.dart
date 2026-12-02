@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'package:tipitaka_pali/services/database/data_patches.dart';
 import 'package:tipitaka_pali/services/database/database_helper.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -500,10 +501,14 @@ class LanguageInstaller {
       await db.execute('ATTACH DATABASE ? AS src', [source.path]);
       await db.execute('''
         INSERT INTO sentences (book_id, para_id, line_id, translation)
-        SELECT book_id, para_id, line_id, translation FROM src.sentences
+        SELECT book_id, para_id, line_id,
+          ${DataPatches.translationColumn('translation')}
+        FROM src.sentences
         WHERE translation IS NOT NULL AND translation <> ''
       ''');
       await db.execute('DETACH DATABASE src');
+      await db.execute(
+          'PRAGMA user_version = ${DataPatches.languageFileVersion}');
       // Which download this came from, to compare with the one online, and
       // a mark written last that the copy finished.
       await db.execute(
