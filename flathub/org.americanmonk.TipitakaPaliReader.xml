@@ -30,6 +30,18 @@
   </description>
 
   <releases>
+    <release version="3.1.11+142" date="2026-12-03">
+      <description>
+        <p>
+          TPR Research setup without writing other apps' settings.
+        </p>
+        <ul>
+          <li>ChatGPT (Codex) and Gemini (Antigravity): TPR asks the AI app to add TPR Research to its own settings</li>
+          <li>Claude and ChatGPT: the setup opens TPR Research in the app's connector list, or the connector settings to add it</li>
+          <li>No access to the home folder is needed</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1.10+141" date="2026-12-02">
       <description>
         <p>
