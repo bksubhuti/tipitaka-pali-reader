@@ -8,6 +8,7 @@ import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:tipitaka_pali/ui/dialogs/claude_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/antigravity_extension_dialog.dart';
 import 'package:tipitaka_pali/ui/dialogs/codex_extension_dialog.dart';
+import 'package:tipitaka_pali/ui/dialogs/chatgpt_web_dialog.dart';
 import 'package:tipitaka_pali/services/tpr_research.dart';
 import 'package:tipitaka_pali/ui/screens/settings/general_settings_view.dart'
     show SettingInfoButton;
@@ -789,6 +790,15 @@ class _AiSettingsViewState extends State<AiSettingsView> {
                 'it. Works with a free Claude account.',
             show: ClaudeExtensionDialog.show,
           ),
+          if (!CodexExtensionDialog.available)
+            _setupRow(
+              app: 'chatgpt',
+              title: 'ChatGPT setup',
+              info: 'Adds TPR Research to ChatGPT, in the ChatGPT app and on '
+                  'the web. TPR copies the address and opens ChatGPT\'s '
+                  'settings, where you add it (Developer mode).',
+              show: ChatGptWebDialog.show,
+            ),
           if (CodexExtensionDialog.available)
             _setupRow(
               app: 'codex',
