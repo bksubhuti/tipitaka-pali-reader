@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -10,9 +9,8 @@ import 'package:tipitaka_pali/ui/dialogs/codex_extension_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Adds TPR Research (on the web) to Google Antigravity, as
-/// [CodexExtensionDialog] does for Codex: TPR writes the server's address in
-/// ~/.gemini/config/mcp_config.json, which the Antigravity app and its agy
-/// command both read.
+/// [CodexExtensionDialog] does for Codex: TPR asks Antigravity to add the
+/// server to its own settings (~/.gemini/config/mcp_config.json).
 class AntigravityExtensionDialog {
   /// Typed in the script converter: any of these opens this. Readers know
   /// Gemini, so TPR calls it "Gemini (Antigravity)".
@@ -84,26 +82,27 @@ class AntigravityExtensionDialog {
   }
 
   static Future<void> show(BuildContext context) async {
-    final install = await showDialog<bool>(
+    final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         constraints: const BoxConstraints(maxWidth: 480),
         title: const Text('TPR Research for Gemini'),
-        content: SingleChildScrollView(
+        content: const SingleChildScrollView(
           child: Text(
             'Adds TPR Research to Gemini in Google Antigravity, Google\'s '
             'desktop app where Gemini can use tools. It can then research '
             'the Tipiṭaka, commentaries and dictionaries and make papers '
             'with Pāḷi quotes and TPR links.\n\n'
-            'TPR Research runs on the web (tpr.americanmonk.org): TPR only '
-            'adds its address to Antigravity\'s settings; nothing is '
+            'TPR Research runs on the web (tpr.americanmonk.org); nothing is '
             'installed. Papers are kept on the server and may be shared, '
             'without names, in the TPR Research library after review.\n\n'
             'It needs the Antigravity app. Ordinary Gemini chats, on the web '
-            'or a phone, cannot use TPR Research.'
-            '${Platform.isMacOS ? ' macOS opens your home folder next: click '
-                'Allow.' : ''}\n\n'
-            'Afterwards quit Antigravity and open it again.',
+            'or a phone, cannot use TPR Research.\n\n'
+            'TPR opens Antigravity with a request to add TPR Research to its '
+            'own settings (it is also copied). Send it and allow the change, '
+            'then quit Antigravity and open it again.\n\n'
+            'Then ask, with "TPR" in the question, for example: Using TPR, '
+            'where do the suttas compare the mind to a monkey? Make a paper.',
           ),
         ),
         actions: [
@@ -119,92 +118,30 @@ class AntigravityExtensionDialog {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Set up'),
+            child: const Text('Open Antigravity'),
           ),
         ],
       ),
     );
-    if (install != true || !context.mounted) return;
-
+    if (go != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    void say(String text) => messenger.showSnackBar(
-        SnackBar(content: Text(text), duration: const Duration(seconds: 6)));
-    try {
-      final home = await TprResearch.writableHome(say, app: 'Antigravity');
-      if (home == null) return;
-      final config = p.join(home, '.gemini', 'config');
-      await _register(p.join(config, 'mcp_config.json'));
-      // The old local setup's skill told Gemini to save papers in ~/TPR.
-      final skill = Directory(p.join(config, 'skills', 'tpr-research'));
-      if (skill.existsSync()) await skill.delete(recursive: true);
-      await TprResearch.removeOldLocal(home);
-      await TprResearch.markSetUp('antigravity');
-      say('TPR Research is added to Gemini (Antigravity). Quit Antigravity '
-          'and open it again.');
-      if (context.mounted) await _howToUse(context);
-    } catch (e) {
-      say('Could not set up TPR Research for Gemini: $e');
+    final request = TprResearch.setupPrompt(
+        'in ~/.gemini/config/mcp_config.json, under "mcpServers", add '
+        '"tpr-research": {"serverUrl": "${TprResearch.url}"}, keeping the '
+        'other servers.');
+    await Clipboard.setData(ClipboardData(text: request));
+    await TprResearch.markSetUp('antigravity');
+    if (Platform.isWindows || (Platform.isLinux && !TprResearch.inFlatpak)) {
+      await TprResearch.removeOldLocal(TprResearch.realHome);
     }
+    final opened =
+        await _open('open?prompt=${Uri.encodeQueryComponent(request)}');
+    messenger.showSnackBar(SnackBar(
+        duration: const Duration(seconds: 8),
+        content: Text(opened
+            ? 'Send the request in Antigravity and allow the change; then '
+                'quit Antigravity and open it again.'
+            : 'Request copied. Open Antigravity, paste it, allow the change, '
+                'then open Antigravity again.')));
   }
-
-  /// Adds (or replaces) tpr-research in mcp_config.json as a web server,
-  /// keeping the other servers; the first change keeps a backup copy.
-  static Future<void> _register(String path) async {
-    final file = File(path);
-    await file.parent.create(recursive: true);
-    final text = file.existsSync() ? await file.readAsString() : '';
-    final backup = File('$path.before-tpr');
-    if (text.trim().isNotEmpty && !backup.existsSync()) {
-      await backup.writeAsString(text);
-    }
-    final config = text.trim().isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(text) as Map<String, dynamic>;
-    final servers =
-        (config['mcpServers'] as Map?)?.cast<String, dynamic>() ?? {};
-    servers['tpr-research'] = {'serverUrl': TprResearch.url};
-    config['mcpServers'] = servers;
-    await file.writeAsString(
-        const JsonEncoder.withIndent('    ').convert(config),
-        flush: true);
-  }
-
-  static Future<void> _howToUse(BuildContext context) => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          constraints: const BoxConstraints(maxWidth: 480),
-          title: const Text('How to use it'),
-          content: const SingleChildScrollView(
-            child: Text(
-              'TPR Research is added to Gemini in Antigravity. If Antigravity '
-              'is open, '
-              'quit it completely first, then open it again.\n\n'
-              'Start a new chat and ask, with "TPR" in the question, for '
-              'example:\n'
-              '• Using TPR, where do the suttas compare the mind to a '
-              'monkey? Make a paper with quotes.\n'
-              '\n'
-              'Or type your question in TPR\'s AI search and press '
-              'Gemini.\n\n'
-              'Antigravity may ask before it runs a TPR tool; you can allow '
-              'them all. Each paper comes back as three links: PDF, web page '
-              'and Markdown.',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _open('open?prompt='
-                    '${Uri.encodeQueryComponent('Using TPR Research, find where the suttas compare the mind to a monkey and quote one passage.')}');
-              },
-              child: const Text('Open Antigravity'),
-            ),
-          ],
-        ),
-      );
 }

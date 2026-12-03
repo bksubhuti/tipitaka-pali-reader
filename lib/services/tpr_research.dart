@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:tipitaka_pali/app.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
@@ -13,7 +12,24 @@ class TprResearch {
   static const privacy =
       'https://americanmonk.org/privacy-policy-for-tpr-research/';
 
-  static const _channel = MethodChannel('tpr/folder_access');
+  /// The Flathub build: sandboxed, with no way into other apps' settings in
+  /// the home folder, so the Codex and Gemini setups ask the AI app to add
+  /// TPR Research itself.
+  static bool get inFlatpak => Platform.environment.containsKey('FLATPAK_ID');
+
+  /// Where a setup sends the reader for [app] ('claude', 'chatgpt'): a page
+  /// on the server that goes on to TPR Research's listing in the app's
+  /// directory once it is listed, and to the custom-connector settings until
+  /// then.
+  static String connectPage(String app) =>
+      'https://tpr.americanmonk.org/connect/$app';
+
+  /// Asks an AI app that can change its own settings (Codex, Antigravity)
+  /// to add TPR Research; [how] says where its settings are.
+  static String setupPrompt(String how) =>
+      'Please add the MCP server "tpr-research" at $url to your own '
+      'settings, so you can use it in later chats: $how It needs no sign-in. '
+      'Then tell me to restart you.';
 
   /// Whether the reader set TPR Research up in [app] ('claude', 'codex',
   /// 'antigravity') from TPR, so its button shows in the AI search.
@@ -34,28 +50,6 @@ class TprResearch {
     final home = Platform.environment['HOME'] ?? '';
     final i = home.indexOf('/Library/Containers/');
     return i > 0 ? home.substring(0, i) : home;
-  }
-
-  /// The home folder, writable: the Mac app is sandboxed and may write there
-  /// only after the reader picks it once (until TPR quits). Null if they did
-  /// not pick it.
-  static Future<String?> writableHome(void Function(String) say,
-      {required String app}) async {
-    final home = realHome;
-    if (!Platform.isMacOS) return home;
-    final picked = await _channel.invokeMethod<String>('pick', {
-      'directory': home,
-      'button': 'Allow',
-      'message': 'TPR will add TPR Research to $app\'s settings, '
-          'which are in your home folder.',
-    });
-    if (picked == null) return null;
-    if (p.normalize(picked) != p.normalize(home)) {
-      say('Please choose your home folder, ${p.basename(home)}, which holds '
-          'Documents and Downloads.');
-      return null;
-    }
-    return home;
   }
 
   /// Removes what the old setups (before TPR Research moved to the web)

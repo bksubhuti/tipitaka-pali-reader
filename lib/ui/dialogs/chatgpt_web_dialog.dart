@@ -8,8 +8,6 @@ import 'package:url_launcher/url_launcher.dart';
 /// as for Claude, TPR copies the address and opens ChatGPT's settings; the
 /// reader adds it there. It then works in the ChatGPT app and on the web.
 class ChatGptWebDialog {
-  static const _settings = 'https://chatgpt.com/#settings/Connectors';
-
   /// Opens ChatGPT with the question typed in (chatgpt.com/?q=…); the ChatGPT
   /// app takes the link where it is installed.
   static Future<bool> ask(String question) => launchUrl(
@@ -31,12 +29,12 @@ class ChatGptWebDialog {
             'TPR Research runs on the web (tpr.americanmonk.org); nothing is '
             'installed. Papers are kept on the server and may be shared, '
             'without names, in the TPR Research library after review.\n\n'
-            'TPR copies the address and opens ChatGPT\'s settings. There: '
-            'Apps & Connectors › Advanced settings › turn on Developer mode, '
-            'then Create: name TPR Research, paste the address, '
-            'authentication None, Create. Developer mode may need a paid '
-            'ChatGPT plan; TPR Research will also be in ChatGPT\'s own app '
-            'list soon.',
+            'TPR copies the address and opens ChatGPT. If ChatGPT shows '
+            'the TPR Research app with a Connect button, press Connect. '
+            'Otherwise, in Settings: Apps & Connectors › Advanced settings › '
+            'turn on Developer mode, then Create: name TPR Research, paste '
+            'the address, authentication None, Create. Developer mode may '
+            'need a paid ChatGPT plan.',
           ),
         ),
         actions: [
@@ -55,10 +53,11 @@ class ChatGptWebDialog {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(const ClipboardData(text: TprResearch.url));
     await TprResearch.markSetUp('chatgpt');
-    await launchUrl(Uri.parse(_settings), mode: LaunchMode.externalApplication);
+    await launchUrl(Uri.parse(TprResearch.connectPage('chatgpt')),
+        mode: LaunchMode.externalApplication);
     messenger.showSnackBar(const SnackBar(
         duration: Duration(seconds: 8),
-        content: Text('Address copied. In ChatGPT: Apps & Connectors › '
-            'Developer mode › Create, paste it.')));
+        content: Text('Address copied. In ChatGPT: Connect, or Apps & '
+            'Connectors › Developer mode › Create, and paste it.')));
   }
 }

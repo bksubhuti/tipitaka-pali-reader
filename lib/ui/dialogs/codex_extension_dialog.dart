@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
 import 'package:tipitaka_pali/services/tpr_research.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Adds TPR Research (on the web) to Codex, the part of the ChatGPT desktop
-/// app (and the codex command) that can use tools. TPR writes the server's
-/// address in ~/.codex/config.toml, which the app and the command both read.
+/// app (and the codex command) that can use tools. TPR cannot (Flatpak, Mac
+/// sandbox) or should not write another app's settings, so it asks Codex to
+/// add the server to its own settings (~/.codex/config.toml).
 class CodexExtensionDialog {
   /// Typed in the script converter: either name opens this.
   static const triggers = ['codex', 'chatgpt'];
@@ -32,7 +32,8 @@ class CodexExtensionDialog {
   }
 
   static Future<void> show(BuildContext context) async {
-    final install = await showDialog<bool>(
+    final linux = Platform.isLinux;
+    final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         constraints: const BoxConstraints(maxWidth: 480),
@@ -43,17 +44,17 @@ class CodexExtensionDialog {
             'that can use tools. It can then research the Tipiṭaka, '
             'commentaries and dictionaries and make papers with Pāḷi quotes '
             'and TPR links.\n\n'
-            'TPR Research runs on the web (tpr.americanmonk.org): TPR only '
-            'adds its address to Codex\'s settings; nothing is installed. '
-            'Papers are kept on the server and may be shared, without '
-            'names, in the TPR Research library after review.\n\n'
-            '${Platform.isLinux ? 'It needs the codex command (Codex CLI, '
-                'chatgpt.com/codex).' : 'It needs the ChatGPT desktop app '
-                '(Mac or Windows): open Codex in it.'}'
-            '${Platform.isMacOS ? ' macOS opens your home folder next: click '
-                'Allow.' : ''}\n\n'
-            '${Platform.isLinux ? 'Afterwards start codex again.' : 'Afterwards '
-                'quit ChatGPT and open it again.'}',
+            'TPR Research runs on the web (tpr.americanmonk.org); nothing is '
+            'installed. Papers are kept on the server and may be shared, '
+            'without names, in the TPR Research library after review.\n\n'
+            '${linux ? 'TPR copies a request for the codex command (Codex '
+                'CLI, chatgpt.com/codex) to add TPR Research to its own '
+                'settings. Paste it into codex, allow the change, then start '
+                'codex again.' : 'TPR opens Codex with a request to add TPR '
+                'Research to its own settings. Send it and allow the change, '
+                'then quit ChatGPT and open it again.'}\n\n'
+            'Then ask, with "TPR" in the question, for example: Using TPR, '
+            'where do the suttas compare the mind to a monkey? Make a paper.',
           ),
         ),
         actions: [
@@ -69,112 +70,31 @@ class CodexExtensionDialog {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Set up'),
+            child: Text(linux ? 'Copy the request' : 'Open Codex'),
           ),
         ],
       ),
     );
-    if (install != true || !context.mounted) return;
-
+    if (go != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    void say(String text) => messenger.showSnackBar(
-        SnackBar(content: Text(text), duration: const Duration(seconds: 6)));
-    try {
-      final home = await TprResearch.writableHome(say, app: 'ChatGPT');
-      if (home == null) return;
-      await _register(home);
-      // The old local setup's skill told Codex to save papers in ~/TPR.
-      final skill = Directory(p.join(home, '.codex', 'skills', 'tpr-research'));
-      if (skill.existsSync()) await skill.delete(recursive: true);
-      await TprResearch.removeOldLocal(home);
-      await TprResearch.markSetUp('codex');
-      if (Platform.isLinux) {
-        say('TPR Research is added to Codex. Start codex again and ask, '
-            'with "TPR" in the question.');
-        return;
-      }
-      say('TPR Research is added to ChatGPT (Codex). Quit ChatGPT and open '
-          'it again.');
-      if (context.mounted) await _howToUse(context);
-    } catch (e) {
-      say('Could not set up TPR Research for ChatGPT: $e');
+    final request = TprResearch.setupPrompt(
+        'run `codex mcp add tpr-research --url ${TprResearch.url}`, or add '
+        'a [mcp_servers.tpr-research] table with url = \'${TprResearch.url}\' '
+        'to ~/.codex/config.toml, keeping the other settings.');
+    await Clipboard.setData(ClipboardData(text: request));
+    await TprResearch.markSetUp('codex');
+    if (Platform.isWindows || (linux && !TprResearch.inFlatpak)) {
+      await TprResearch.removeOldLocal(TprResearch.realHome);
     }
+    final opened = !linux &&
+        await launchUrl(Uri.parse(
+            'codex://threads/new?prompt=${Uri.encodeQueryComponent(request)}'));
+    messenger.showSnackBar(SnackBar(
+        duration: const Duration(seconds: 8),
+        content: Text(opened
+            ? 'Send the request in Codex and allow the change; then quit '
+                'ChatGPT and open it again.'
+            : 'Request copied. Paste it into codex, allow the change, then '
+                'start codex again.')));
   }
-
-  /// Adds (or replaces) the tpr-research server in ~/.codex/config.toml.
-  /// Other settings are kept; the first change keeps a backup copy.
-  static Future<void> _register(String home) async {
-    final file = File(p.join(home, '.codex', 'config.toml'));
-    await file.parent.create(recursive: true);
-    var text = file.existsSync() ? await file.readAsString() : '';
-    final backup = File('${file.path}.before-tpr');
-    if (text.isNotEmpty && !backup.existsSync()) {
-      await backup.writeAsString(text);
-    }
-    text = withoutOurServer(text).trimRight();
-    const block = '''
-# TPR Research, added by Tipitaka Pali Reader (Settings › AI › ChatGPT (Codex) setup).
-[mcp_servers.tpr-research]
-url = '${TprResearch.url}'
-''';
-    await file.writeAsString(text.isEmpty ? block : '$text\n\n$block',
-        flush: true);
-  }
-
-  /// [text] without the tpr-research tables (and our comment above them),
-  /// so setting up again replaces them, the old local setup's included.
-  @visibleForTesting
-  static String withoutOurServer(String text) {
-    final out = <String>[];
-    var skipping = false;
-    for (final line in text.split('\n')) {
-      final t = line.trim();
-      if (t.startsWith('[')) {
-        skipping = RegExp(r'^\[\s*mcp_servers\.("?)tpr-research\1\s*(\]|\.)')
-            .hasMatch(t);
-      }
-      if (t.startsWith('# TPR Research, added by Tipitaka Pali Reader')) {
-        continue;
-      }
-      if (!skipping) out.add(line);
-    }
-    return out.join('\n');
-  }
-
-  static Future<void> _howToUse(BuildContext context) => showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          constraints: const BoxConstraints(maxWidth: 480),
-          title: const Text('How to use it'),
-          content: const SingleChildScrollView(
-            child: Text(
-              'TPR Research is added to Codex in the ChatGPT app. If ChatGPT '
-              'is open, quit it completely first; then press Open ChatGPT for '
-              'a first test.\n\n'
-              'Then start a new chat and just ask, with "TPR" in the '
-              'question, for example:\n'
-              '• Using TPR, where do the suttas compare the mind to a '
-              'monkey? Make a paper with quotes.\n\n'
-              'Or type your question in TPR\'s AI search and press ChatGPT.\n\n'
-              'Codex may ask before it runs a TPR tool; you can allow them '
-              'all. Each paper comes back as three links: PDF, web page and '
-              'Markdown.',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(context);
-                launchUrl(Uri.parse('codex://threads/new?prompt='
-                    '${Uri.encodeQueryComponent('Using TPR Research, find where the suttas compare the mind to a monkey and quote one passage.')}'));
-              },
-              child: const Text('Open ChatGPT'),
-            ),
-          ],
-        ),
-      );
 }
