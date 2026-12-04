@@ -32,10 +32,11 @@ class ClaudeExtensionDialog {
             'TPR Research runs on the web (tpr.americanmonk.org); nothing is '
             'installed. Papers are kept on the server and may be shared, '
             'without names, in the TPR Research library after review.\n\n'
-            'TPR copies the address and opens Claude\'s connectors. If '
+            'TPR copies the address and opens Claude\'s Plugins page. If '
             'Claude shows TPR Research with a Connect button, press '
-            'Connect. Otherwise: Add custom connector, give it a name (TPR '
-            'Research), paste the address, Add. No sign-in is needed.\n\n'
+            'Connect. Otherwise: Add (top right) › Add custom connector, '
+            'give it a name (TPR Research), paste the address, Add. No '
+            'sign-in is needed; free accounts work too.\n\n'
             'If you installed the older TPR Research extension in Claude '
             'Desktop, remove it: Claude › Settings › Extensions.',
           ),
@@ -66,7 +67,7 @@ class ClaudeExtensionDialog {
         mode: LaunchMode.externalApplication);
     messenger.showSnackBar(const SnackBar(
         duration: Duration(seconds: 8),
-        content: Text('Address copied. In Claude: Connect, or Add custom '
-            'connector and paste it.')));
+        content: Text('Address copied. In Claude: Connect, or Add › Add '
+            'custom connector and paste it.')));
   }
 }
