@@ -279,10 +279,28 @@ class _InitialSetupState extends State<InitialSetup> {
 
     for (final file in files) {
       final name = path.basename(file.path);
-      if (name.toLowerCase().endsWith('.zip') && !isRetiredExtensionZip(name)) {
+      if (name.toLowerCase().endsWith('.zip') &&
+          !isRetiredExtensionZip(name) &&
+          _isZip(file)) {
         extensions.add(file);
       }
     }
     return extensions;
+  }
+
+  /// Whether [file] really is a zip: a download cut off, or a web page saved
+  /// under a .zip name, cannot be installed again, so it is not offered.
+  static bool _isZip(File file) {
+    try {
+      final raf = file.openSync();
+      try {
+        final head = raf.readSync(2);
+        return head.length == 2 && head[0] == 0x50 && head[1] == 0x4B; // PK
+      } finally {
+        raf.closeSync();
+      }
+    } catch (_) {
+      return false;
+    }
   }
 }

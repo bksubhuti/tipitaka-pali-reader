@@ -74,6 +74,22 @@ over two printed volumes becomes two TPR books, `(pa)` and `(du)`, with the
 printed page numbers. The report lists the pages per book and any break placed
 inside a stretch where the two texts are worded differently.
 
-The book list is `BOOKS` at the top of the script. Raise `PACKAGE_VERSION`
-whenever the output changes, so devices that have the package apply the new
-one.
+The book list is `BOOKS` at the top of the script, with each book's TPR id,
+library group and sort order; `CATEGORIES` adds the library groups ePitaka
+has and TPR did not. Raise `PACKAGE_VERSION` whenever the output changes, so
+devices that have the package apply the new one.
+
+Pages follow VRI's Myanmar page numbers, or the `O` edition where a file has
+only that (the Sīhaḷa collection, e12xx). A book with no printed page numbers
+at all (e0605–e0608, e0701, and the Jātaka-ṭīkā, which VRI does not have)
+gets even pages of about 170 words, each starting at a sentence, marked
+inexact. `PARA_SHIFTS` covers a file whose paragraphs ePitaka numbers out of
+step with VRI (Sāsanavaṃsa), and `PAGE_FIXES` a misprinted page number where
+only one number fits. `missing_books_report.txt` is the last build's report.
+
+## apply_package.py
+
+Applies a package's install steps to the shipped databases, as the app does,
+and records it in `applied_package` with no stamp, so a device that kept an
+older copy deletes it instead of applying it again. This is how a package
+goes into a database release (see `assets/database/read.md`).

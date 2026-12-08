@@ -36,7 +36,10 @@ def main():
         FROM books b
         WHERE b.book_id NOT IN (SELECT DISTINCT book_id FROM ext.page_break)
         ORDER BY b.id""").fetchall()
-    units = {r[0] for r in con.execute("SELECT DISTINCT epi_book FROM tpr.search_unit")}
+    try:
+        units = {r[0] for r in con.execute("SELECT DISTINCT epi_book FROM tpr.search_unit")}
+    except sqlite3.OperationalError:
+        units = set()  # a shipped database: search is built on the device
     total = con.execute("SELECT count(*) FROM sentences").fetchone()[0]
     missing = sum(r[5] for r in rows)
     by_cat = {}

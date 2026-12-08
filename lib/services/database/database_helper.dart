@@ -86,10 +86,7 @@ class DatabaseHelper {
         .then((_) => helper.cleanLanguageFiles())
         .then((_) => helper.buildSentenceFtsIfNeeded(
           onProgress: report,
-    )).then((_) => DataPatches.changedBooks.isEmpty
-            ? 0
-            : helper.reindexBooks(DataPatches.changedBooks)
-    ).then((_) => helper.retireLegacyDataIfReady(
+    )).then((_) => helper.retireLegacyDataIfReady(
           onProgress: report,
         )).then((_) => helper.updateTranslationWordLists(
           onProgress: report,
@@ -180,7 +177,6 @@ class DatabaseHelper {
       await db.execute("ATTACH DATABASE ? AS epi", [epitaka]);
       await db.execute("ATTACH DATABASE ? AS ext", [extension]);
       await _ensureSentenceIndexes(db);
-      await DataPatches.apply(db);
       // Prove both are readable before letting the reader depend on them.
       await db.rawQuery('SELECT count(*) FROM epi.sentences LIMIT 1');
       await db.rawQuery('SELECT count(*) FROM ext.page_break LIMIT 1');
@@ -247,11 +243,8 @@ class DatabaseHelper {
         'ON book_links(src_book, src_para)',
     'idx_link_dst': 'CREATE INDEX IF NOT EXISTS epi.idx_link_dst '
         'ON book_links(dst_book, dst_para)',
-    // The contents of a book that is a later volume of an ePitaka book look
-    // up its first page break by position; without this each heading scanned
-    // all of page_break, and some contents took 20–50 s (#345).
-    'idx_break_pos': 'CREATE INDEX IF NOT EXISTS ext.idx_break_pos '
-        'ON page_break(book_id, para_id, line_id)',
+    // ext.idx_break_pos, which the contents of later volumes look their
+    // first break up by (#345), ships in tpr_extension.db since version 64.
   };
 
   static Future<void> _ensureSentenceIndexes(Database db) async {

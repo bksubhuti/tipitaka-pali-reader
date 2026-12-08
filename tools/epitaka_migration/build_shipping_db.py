@@ -18,12 +18,20 @@ What is kept:
 Indexes are rebuilt rather than inherited, so only the ones the app's own
 queries use are present.
 
+One fault in ePitaka's text is cleaned (clean_text): the Sinhala-collection
+books (VRI e12xx: Jinavaṃsadīpanī, Moggallāna-vuttivivaraṇa, Dāṭhāvaṃsa …)
+carry their printed page numbers as text glued to the words,
+"DasādoO0.7 sarā", which the reader would show and search could not find.
+TPR's own page_mark has those positions. Run it on a shipped file in place
+with --clean-only (no VACUUM, so most asset parts stay the same).
+
 This also means TPR keeps its own copy rather than depending on a rolling
 release that can change without notice.
 """
 
 import argparse
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -48,11 +56,36 @@ INDEXES = [
 ]
 
 
+PAGE_TEXT = re.compile(r'O0\.\d+')
+
+
+def clean_text(db):
+    """Takes ePitaka's leaked page numbers ("O0.7") out of the Pali.
+    Returns the number of sentences changed."""
+    rows = db.execute("SELECT rowid, pali FROM sentences "
+                      "WHERE pali GLOB '*O0.[0-9]*'").fetchall()
+    for rowid, pali in rows:
+        text = re.sub(r'O0\.\d+(?=\s|$)', '', pali)
+        text = PAGE_TEXT.sub(' ', text).strip()
+        db.execute('UPDATE sentences SET pali = ? WHERE rowid = ?',
+                   (text, rowid))
+    db.commit()
+    return len(rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--source', required=True, help='the published epitaka.db')
     ap.add_argument('--out', default='epitaka_ship.db')
+    ap.add_argument('--clean-only', action='store_true',
+                    help='only clean the text of --source, in place')
     args = ap.parse_args()
+
+    if args.clean_only:
+        db = sqlite3.connect(args.source)
+        print(f'{clean_text(db)} sentences cleaned of page numbers')
+        db.close()
+        return
 
     if not os.path.exists(args.source):
         sys.exit('not found: ' + args.source)
@@ -78,6 +111,7 @@ def main():
 
     db.commit()
     db.execute('DETACH DATABASE src')
+    print(f'  {clean_text(db)} sentences cleaned of page numbers')
     for statement in INDEXES:
         db.execute(statement)
     db.commit()

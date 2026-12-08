@@ -14,7 +14,14 @@ class DatabaseInfo {
   /// 63: DPD of 26 Oct 2026 with its extras (inflections, root and compound
   /// families, frequency) and grammar, as the dpd package installs them; the
   /// database records it as package dpd 20261026.
-  static const int version = 63;
+  ///
+  /// 64: every ePitaka book has pages. The 59 TPR could not show (Jātaka-ṭīkā,
+  /// Visuddhimagga-nidānakathā, the Saṅgāyana puccha-vissajjanā and ePitaka's
+  /// Añña collections: Leḍī Sayāḍo, Buddha-vandanā, Vaṃsa, Nīti, Pakiṇṇaka,
+  /// Sīhaḷa) are in, from missing_books.pkg.db 2. The data patches are fixed
+  /// in the data: the five second volumes, the stray and doubled pages, the
+  /// page_break position index shipped, books' page ranges.
+  static const int version = 64;
   static const String fileName = 'tipitaka_pali.db';
 }
 

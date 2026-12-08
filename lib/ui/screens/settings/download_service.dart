@@ -1210,9 +1210,12 @@ class DownloadService {
 ///
 /// A language archive (`epitaka_en.zip`) is removed after it installs, but
 /// one left by an interrupted install is not an extension either. Nor are
-/// the legacy DPD and book zips of builds 128 and lower.
+/// the legacy DPD and book zips of builds 128 and lower. Nor is
+/// `update_tpr.zip`: the "Please update TPR" row of the download list, which
+/// points at the releases page, saved under the row's file name.
 bool isRetiredExtensionZip(String fileName) {
   const alwaysRetired = {
+    'update_tpr.zip',
     'full_en.zip',
     'full_vn.zip',
     'en_full.zip',

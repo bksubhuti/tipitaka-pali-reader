@@ -45,6 +45,26 @@ For the full list (book_id, layer, nikāya, name, VRI file, sentences,
 headings), run `scripts/check_missing.py --csv out.csv`; it reflects what is
 installed now.
 
+## Status (2026-12-08): all done in DB 64
+
+Every ePitaka book now has pages: `check_missing.py` reports 0. DB 64 adds
+the last 59 (66 TPR books) through `missing_books.pkg.db` version 2, applied
+to the shipped databases with `tools/extension_packages/apply_package.py`
+(steps in `assets/database/read.md`). Asked for in GitHub #346. Notes:
+
+- Library groups follow ePitaka's Añña collections (`annya_pv`, `annya_ledi`,
+  `annya_vandana`, `annya_vamsa`, `annya_niti`, `annya_pakinnaka`,
+  `annya_sihala`); Vism-nid is `annya_bi_08`, Bālāvatāra `annya_sadda_18`,
+  the Jātaka-ṭīkā `tika_ku_zat_01`…`05`.
+- e12xx files page by the `O` edition; e0605–e0608, e0701 and the Jātaka-ṭīkā
+  get made-up pages (≈170 words). Page-number gaps are VRI's (Nītimañjarī's
+  edition is mostly Burmese) and are kept.
+- ePitaka's e12xx text had the O page numbers glued to words ("DasādoO0.7");
+  the shipped epitaka.db is cleaned of them (`build_shipping_db.py
+  --clean-only`), before the pages are built.
+- Sāsanavaṃsa: ePitaka gives the title twice, so its paragraphs are one
+  ahead of VRI's (`PARA_SHIFTS`).
+
 ## Status (2026-10-18)
 
 - **Pages come from VRI, not made up.** VRI's master repo is

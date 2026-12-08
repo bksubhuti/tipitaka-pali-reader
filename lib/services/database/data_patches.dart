@@ -16,6 +16,11 @@ import 'package:tipitaka_pali/app.dart';
 /// patch must stay harmless on fixed data until then: each one matches only
 /// the wrong rows, so on a corrected database it changes nothing.
 ///
+/// Database version 64 fixed in the data what was patched here: the five
+/// second volumes whose page 1 began at paragraph 1, the page_break position
+/// index (#345), tika_sa_05's stray page and the doubled pages, and books'
+/// page ranges (tools/epitaka_migration/data_fixes.sql).
+///
 /// Patches in code elsewhere, to remove when the data is fixed:
 ///
 /// * X-ray link terms. The shipped `book_links` leaves out the word ePitaka
@@ -25,13 +30,8 @@ import 'package:tipitaka_pali/app.dart';
 /// * End of a volume. A TPR book that is one volume of a longer ePitaka book
 ///   has no break after its last page, so the reader stops that page where
 ///   the next volume begins (`SentencePageContentRepository
-///   ._nextVolumeStart`). Fix: give each such volume an end break.
-/// * Missing `page_break` index (#345). Contents of later volumes look up
-///   the first break by position, and without an index older SQLite (iOS,
-///   3.45) scanned all 58,000 rows per heading: 20–50 s. The app builds
-///   `ext.idx_break_pos` on (book_id, para_id, line_id) at startup
-///   (`DatabaseHelper._sentenceIndexes`). Fix: ship the index in
-///   tpr_extension.db; the startup line can stay (IF NOT EXISTS).
+///   ._nextVolumeStart`). page_break has no way to mark an end, so this
+///   stays until it has one.
 /// * "Q " before translations (ePitaka's data, not ours). 678,156 of the
 ///   1,265,938 Hindi sentences (127 of 286 books, epitaka_hi.zip of
 ///   2026-11-06) begin with a literal "Q ", which the reader showed. A
@@ -41,16 +41,13 @@ import 'package:tipitaka_pali/app.dart';
 ///   Fix: ask ePitaka to drop it; the code can stay while any language
 ///   file could still hold it.
 ///
-/// Known faults the app copes with unpatched, to fix in the same release:
+/// Faults in ePitaka's text that the shipped epitaka.db is cleaned of
+/// (tools/epitaka_migration/build_shipping_db.py, clean_text):
 ///
-/// * `tika_sa_05`: `page_break` has a stray page 32 on paragraph 1, before
-///   the book's first page, 393.
+/// * The Sīhaḷa-collection books (VRI e12xx) carry their printed page
+///   numbers glued to the words, "DasādoO0.7 sarā". To report to ePitaka.
 class DataPatches {
   DataPatches._();
-
-  /// The ePitaka books whose rows were changed when the database was last
-  /// opened, for the search index to be brought up to date for them.
-  static List<String> changedBooks = const [];
 
   /// The `user_version` of a language file that has had the fixes below.
   /// An older file is cleaned once, then marked with it.
@@ -77,65 +74,4 @@ class DataPatches {
     if (n > 0) myLogger.i('data patch: $code translations lost "Q " ($n rows)');
     return n;
   }
-
-  /// Applies the SQL patches to the attached databases. Run on every open;
-  /// a patch that finds nothing to change costs one indexed query.
-  static Future<void> apply(Database db) async {
-    final changed = <String>{};
-    for (final patch in _patches) {
-      try {
-        final n = await db.rawUpdate(patch.sql, patch.args);
-        if (n > 0) {
-          changed.add(patch.book);
-          myLogger.i('data patch: ${patch.what} ($n rows)');
-        }
-      } catch (e) {
-        myLogger.e('data patch failed: ${patch.what}: $e');
-      }
-    }
-    changedBooks = changed.toList();
-  }
-
-  static final _patches = [
-    // Page 1 of the second volume of five split books is broken at
-    // paragraph 1, the start of the first volume. The page then held the
-    // whole first volume (up to 8,700 sentences, 3 MB), and composing it
-    // froze the reader long enough for Android to report it not responding
-    // (the Play ANRs in the regex engine). The first volume's last page ran
-    // on through the second as well, since no volume began after it.
-    //
-    // Each second volume begins at its "Namo tassa" line, after "Paṭhamo
-    // bhāgo niṭṭhito". Fix in tpr_extension.db: page_break for these rows.
-    for (final (tprBook, book, para) in const [
-      ('annya_vi_08', 'Vin-alaṅke', 1181),
-      ('annya_vi_11', 'Vin-vn-t', 2417),
-      ('attha_ku_02_02', 'Dhp-a', 2059),
-      ('attha_ku_05_02', 'Pj-ii', 1157),
-      ('attha_ku_18_02', 'Paṭis-a', 1415),
-    ])
-      _Patch(
-        what: '$tprBook page 1 starts at paragraph $para',
-        book: book,
-        sql: 'UPDATE ext.page_break SET para_id = ?, line_id = 1, '
-            'word_index = 0 '
-            'WHERE tpr_book = ? AND tpr_page = 1 AND book_id = ? '
-            'AND para_id = 1',
-        args: [para, tprBook, book],
-      ),
-  ];
-}
-
-class _Patch {
-  const _Patch(
-      {required this.what,
-      required this.book,
-      required this.sql,
-      required this.args});
-
-  final String what;
-
-  /// The ePitaka book the patch changes.
-  final String book;
-  final String sql;
-  final List<Object?> args;
 }

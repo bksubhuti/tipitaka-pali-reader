@@ -37,27 +37,124 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'epitaka_migrat
 from pali_text import tokenize  # noqa: E402
 
 PACKAGE_ID = 'missing_books'
-PACKAGE_VERSION = 1
+PACKAGE_VERSION = 2
 
 VRI_URL = ('https://raw.githubusercontent.com/VipassanaTech/tipitaka-xml/'
            'main/romn/{}.xml')
 
+# Words to a made-up page, for a book with no printed page numbers: about
+# what a Myanmar page holds (Mohavicchedanī 142, Jātaka-aṭṭhakathā 198).
+SYNTH_WORDS = 170
+
 # The books this package adds, in library order: ePitaka id, TPR id, basket,
-# category, and the name the library shows. The Abhidhamma handbooks first;
-# they are core study texts beside the Saṅgaha.
+# category, the name the library shows, and its sort order (a book printed in
+# several volumes takes the next numbers too, so leave room). The Abhidhamma
+# handbooks first; they are core study texts beside the Saṅgaha. They are in
+# the shipped databases since version 62; the rest since 64.
 BOOKS = [
-    ('Abhidh-av', 'tika_bi_06', 'tika', 'bi', 'abhidhammāvatāro'),
-    ('Abhidh-av-pt', 'tika_bi_07', 'tika', 'bi', 'abhidhammāvatāra-purāṇaṭīkā'),
-    ('Abhidh-av-nt', 'tika_bi_08', 'tika', 'bi', 'abhidhammāvatāra-abhinavaṭīkā'),
-    ('Namar-p', 'tika_bi_09', 'tika', 'bi', 'nāmarūpaparicchedo'),
-    ('Abhidh-av-vinich', 'tika_bi_10', 'tika', 'bi', 'paramatthavinicchayo'),
-    ('Abhidh-av-sacc', 'tika_bi_11', 'tika', 'bi', 'saccasaṅkhepo'),
-    ('AbhMāt', 'tika_bi_12', 'tika', 'bi', 'abhidhammamātikāpāḷi'),
-    ('Moh', 'tika_bi_13', 'tika', 'bi', 'mohavicchedanī'),
+    ('Abhidh-av', 'tika_bi_06', 'tika', 'bi', 'abhidhammāvatāro', 1541),
+    ('Abhidh-av-pt', 'tika_bi_07', 'tika', 'bi', 'abhidhammāvatāra-purāṇaṭīkā', 1542),
+    ('Abhidh-av-nt', 'tika_bi_08', 'tika', 'bi', 'abhidhammāvatāra-abhinavaṭīkā', 1543),
+    ('Namar-p', 'tika_bi_09', 'tika', 'bi', 'nāmarūpaparicchedo', 1545),
+    ('Abhidh-av-vinich', 'tika_bi_10', 'tika', 'bi', 'paramatthavinicchayo', 1546),
+    ('Abhidh-av-sacc', 'tika_bi_11', 'tika', 'bi', 'saccasaṅkhepo', 1547),
+    ('AbhMāt', 'tika_bi_12', 'tika', 'bi', 'abhidhammamātikāpāḷi', 1548),
+    ('Moh', 'tika_bi_13', 'tika', 'bi', 'mohavicchedanī', 1549),
+
+    # Jātaka-ṭīkā: in ePitaka, not in VRI, no printed pages. Beside the
+    # other Khuddaka ṭīkās, before the Netti ṭīkās (1470).
+    ('Ja-ṭ-i', 'tika_ku_zat_01', 'tika', 'ku', 'jātakaṭīkā (pa)', 1461),
+    ('Ja-ṭ-ii', 'tika_ku_zat_02', 'tika', 'ku', 'jātakaṭīkā (du)', 1462),
+    ('Ja-ṭ-iii', 'tika_ku_zat_03', 'tika', 'ku', 'jātakaṭīkā (ta)', 1463),
+    ('Ja-ṭ-iv', 'tika_ku_zat_04', 'tika', 'ku', 'jātakaṭīkā (ca)', 1464),
+    ('Ja-ṭ-v', 'tika_ku_zat_05', 'tika', 'ku', 'jātakaṭīkā (pañca)', 1465),
+
+    # Beside the books of their kind already in Añña.
+    ('Vism-nid', 'annya_bi_08', 'annya', 'annya_bi', 'visuddhimagganidānakathā', 1645),
+    ('Anudīp', 'annya_ledi_01', 'annya', 'annya_ledi', 'anudīpanīpāṭha', 1950),
+    ('Paṭṭhuddes', 'annya_ledi_02', 'annya', 'annya_ledi', 'paṭṭhānuddesadīpanīpāṭha', 1955),
+    ('Bālāv', 'annya_sadda_18', 'annya', 'annya_sadda', 'bālāvatāra', 1871),
+
+    # ePitaka's own Añña groups, in VRI's file order.
+    ('DN-pv', 'annya_pv_01', 'annya', 'annya_pv', 'dīghanikāya-pucchāvissajjanā', 1900),
+    ('MN-pv', 'annya_pv_02', 'annya', 'annya_pv', 'majjhimanikāya-pucchāvissajjanā', 1905),
+    ('SN-pv', 'annya_pv_03', 'annya', 'annya_pv', 'saṃyuttanikāya-pucchāvissajjanā', 1910),
+    ('AN-pv', 'annya_pv_04', 'annya', 'annya_pv', 'aṅguttaranikāya-pucchāvissajjanā', 1915),
+    ('Vin-pv', 'annya_pv_05', 'annya', 'annya_pv', 'vinayapiṭaka-pucchāvissajjanā', 1920),
+    ('Abh-pv', 'annya_pv_06', 'annya', 'annya_pv', 'abhidhammapiṭaka-pucchāvissajjanā', 1925),
+    ('Att-pv', 'annya_pv_07', 'annya', 'annya_pv', 'aṭṭhakathā-pucchāvissajjanā', 1930),
+
+    ('Nāmakkp', 'annya_vandana_01', 'annya', 'annya_vandana', 'namakkārapāḷi', 2000),
+    ('Nāmakkṭ', 'annya_vandana_02', 'annya', 'annya_vandana', 'namakkāraṭīkā', 2002),
+    ('MhPaṇām', 'annya_vandana_03', 'annya', 'annya_vandana', 'mahāpaṇāmapāṭha', 2004),
+    ('Vāsamāl', 'annya_vandana_04', 'annya', 'annya_vandana', 'vāsamālinī', 2006),
+    ('Tigumb', 'annya_vandana_05', 'annya', 'annya_vandana', 'tigumbacetiyathomanā', 2008),
+    ('LakkhBudth', 'annya_vandana_06', 'annya', 'annya_vandana', 'lakkhaṇātobuddhathomanā', 2010),
+    ('Sutvan', 'annya_vandana_07', 'annya', 'annya_vandana', 'suttavandanā', 2012),
+    ('Jinal', 'annya_vandana_08', 'annya', 'annya_vandana', 'jinālaṅkāra', 2014),
+    ('Kamal', 'annya_vandana_09', 'annya', 'annya_vandana', 'kamalāñjali', 2016),
+    ('Pajjm', 'annya_vandana_10', 'annya', 'annya_vandana', 'pajjamadhu', 2018),
+    ('Buddhaguṇ', 'annya_vandana_11', 'annya', 'annya_vandana', 'buddhaguṇagāthāvalī', 2020),
+
+    ('Cūḷgv', 'annya_vamsa_01', 'annya', 'annya_vamsa', 'cūḷaganthavaṃsa', 2100),
+    ('Sas', 'annya_vamsa_02', 'annya', 'annya_vamsa', 'sāsanavaṃsappadīpikā', 2102),
+    ('Mhv', 'annya_vamsa_03', 'annya', 'annya_vamsa', 'mahāvaṃsa', 2104),
+
+    ('Kavid', 'annya_niti_01', 'annya', 'annya_niti', 'kavidappaṇanīti', 2200),
+    ('Nītim', 'annya_niti_02', 'annya', 'annya_niti', 'nītimañjarī', 2202),
+    ('Dhammn', 'annya_niti_03', 'annya', 'annya_niti', 'dhammanīti', 2204),
+    ('Mhran', 'annya_niti_04', 'annya', 'annya_niti', 'mahārahanīti', 2206),
+    ('Lokan', 'annya_niti_05', 'annya', 'annya_niti', 'lokanīti', 2208),
+    ('Suttn', 'annya_niti_06', 'annya', 'annya_niti', 'suttantanīti', 2210),
+    ('Vasala', 'annya_niti_07', 'annya', 'annya_niti', 'vasalasutta', 2212),
+    ('Sūrn', 'annya_niti_08', 'annya', 'annya_niti', 'sūrassatīnīti', 2214),
+    ('Cāṇn', 'annya_niti_09', 'annya', 'annya_niti', 'cāṇakyanītipāḷi', 2218),
+    ('Narad', 'annya_niti_10', 'annya', 'annya_niti', 'naradakkhadīpanī', 2220),
+    ('Catur', 'annya_niti_11', 'annya', 'annya_niti', 'caturārakkhadīpanī', 2222),
+
+    ('Rasav', 'annya_pakinnaka_01', 'annya', 'annya_pakinnaka', 'rasavāhinī', 2300),
+    ('Sīmav', 'annya_pakinnaka_02', 'annya', 'annya_pakinnaka', 'sīmavisodhanī', 2302),
+    ('Vessg', 'annya_pakinnaka_03', 'annya', 'annya_pakinnaka', 'vessantarāgīti', 2304),
+
+    ('MoggVutt', 'annya_sihala_01', 'annya', 'annya_sihala', 'moggallānavuttivivaraṇapañcikā', 2400),
+    ('Thup', 'annya_sihala_02', 'annya', 'annya_sihala', 'thūpavaṃsa', 2402),
+    ('Dat.h', 'annya_sihala_03', 'annya', 'annya_sihala', 'dāṭhāvaṃsa', 2404),
+    ('Dhātpvil', 'annya_sihala_04', 'annya', 'annya_sihala', 'dhātupāṭhavilāsinī', 2406),
+    ('Dhātv', 'annya_sihala_05', 'annya', 'annya_sihala', 'dhātuvaṃsa', 2408),
+    ('Hattv', 'annya_sihala_06', 'annya', 'annya_sihala', 'hatthavanagallavihāravaṃsa', 2410),
+    ('Jina-c', 'annya_sihala_07', 'annya', 'annya_sihala', 'jinacarita', 2412),
+    ('Jinvdīp', 'annya_sihala_08', 'annya', 'annya_sihala', 'jinavaṃsadīpanī', 2414),
+    ('Tel', 'annya_sihala_09', 'annya', 'annya_sihala', 'telakaṭāhagāthā', 2416),
+    ('Mil-t', 'annya_sihala_10', 'annya', 'annya_sihala', 'milindaṭīkā', 2418),
+    ('Padamañj', 'annya_sihala_11', 'annya', 'annya_sihala', 'padamañjarī', 2420),
+    ('Padsādh', 'annya_sihala_12', 'annya', 'annya_sihala', 'padasādhana', 2422),
+    ('Saddbind', 'annya_sihala_13', 'annya', 'annya_sihala', 'saddabindupakaraṇa', 2424),
+    ('Dhatup', 'annya_sihala_14', 'annya', 'annya_sihala', 'kaccāyanadhātumañjūsā', 2426),
+    ('Samantak', 'annya_sihala_15', 'annya', 'annya_sihala', 'samantakūṭavaṇṇanā', 2428),
 ]
 
-# Sort orders follow the last book of the same kind already in the library.
-SORT_AFTER = {('tika', 'bi'): 'tika_bi_05'}
+# Library groups the books above need that the database does not have:
+# ePitaka's names for its Añña collections. Sort orders after byākaraṇādi.
+CATEGORIES = [
+    ('annya_pv', 'saṅgāyana-pucchā vissajjanā', 'annya', 110),
+    ('annya_ledi', 'leḍī sayāḍo gantha-saṅgaho', 'annya', 120),
+    ('annya_vandana', 'buddha-vandanā gantha-saṅgaho', 'annya', 130),
+    ('annya_vamsa', 'vaṃsa-gantha-saṅgaho', 'annya', 140),
+    ('annya_niti', 'nīti-gantha-saṅgaho', 'annya', 150),
+    ('annya_pakinnaka', 'pakiṇṇaka-gantha-saṅgaho', 'annya', 160),
+    ('annya_sihala', 'sīhaḷa-gantha-saṅgaho', 'annya', 170),
+]
+
+# Where ePitaka's paragraph ids stop being the <p> positions of the VRI file:
+# from VRI paragraph `start` on, ePitaka's id is `shift` higher. ePitaka
+# gives Sāsanavaṃsappadīpikā's title line twice (paragraphs 2 and 3).
+PARA_SHIFTS = {'e0702n.nrf': [(3, 1)]}
+
+# Misprinted page numbers in VRI, corrected where only one number fits:
+# (file, paragraph, edition, printed) -> page. Others that do not fit
+# (Vasala's "10" between 102 and 105, Sūrassatī's "17" between 173 and 182)
+# are dropped by the order check, and their text stays on the page before.
+PAGE_FIXES = {('e0105n.nrf', 144, 'M', 1): 10}
 
 PARA_RE = re.compile(r'<p\b([^>]*)>(.*?)</p>', re.S)
 REND_RE = re.compile(r'rend="([^"]*)"')
@@ -127,6 +224,22 @@ def map_offset(vri_words, epi_words, offset):
     return len(epi_words), offset == len(vri_words)
 
 
+def synth_pages(order, epi_paras):
+    """Pages for a book with no printed page numbers: a new page at the
+    first sentence once SYNTH_WORDS words have gone by, or at a paragraph
+    once three quarters of that have. (para, line, word, page, exact)."""
+    pages = []
+    words = 0
+    for para_id in order:
+        for k, (line_id, toks) in enumerate(epi_paras[para_id].lines):
+            if not pages or words >= SYNTH_WORDS or (
+                    k == 0 and words >= SYNTH_WORDS * 3 // 4):
+                pages.append((para_id, line_id, 0, len(pages) + 1, 0))
+                words = 0
+            words += len(toks)
+    return pages
+
+
 def build(args):
     epi = sqlite3.connect(f'file:{args.epitaka}?mode=ro', uri=True)
     tpr = sqlite3.connect(f'file:{args.tpr}?mode=ro', uri=True)
@@ -168,15 +281,33 @@ def build(args):
     ''')
 
     report = []
-    sort_base = {}
     vri_cache = {}
-    for n, (book, tpr_id, basket, category, name) in enumerate(wanted):
+    out.execute('CREATE TABLE category (id TEXT PRIMARY KEY, name TEXT, '
+                'basket TEXT, sort_order INTEGER)')
+    used = {b[3] for b in wanted}
+    out.executemany('INSERT INTO category VALUES (?,?,?,?)',
+                    [c for c in CATEGORIES if c[0] in used])
+    for book, tpr_id, basket, category, name, sort in wanted:
         vri_id = epi.execute('SELECT vri_id FROM books WHERE book_id = ?',
-                             (book,)).fetchone()[0]
+                             (book,)).fetchone()[0] or ''
         vri_name = vri_id  # e.g. abh06t.nrf, published as abh06t.nrf.xml
-        if vri_name not in vri_cache:
+        if vri_name and vri_name not in vri_cache:
             vri_cache[vri_name] = read_vri(args.vri, vri_name)
-        vri = vri_cache[vri_name]
+        vri = vri_cache.get(vri_name, [])
+        # The edition the pages follow: Myanmar where the file has it; the
+        # Sinhala-collection files (e12xx) carry only their own edition, O.
+        eds = {ed for _, body in vri for ed, *_ in markers_in(body)}
+        shifts = PARA_SHIFTS.get(vri_name, [])
+
+        def to_epi(i):
+            return i + sum(d for start, d in shifts if i >= start)
+
+        def to_vri(e):
+            for start, d in sorted(shifts, reverse=True):
+                if e - d >= start:
+                    return e - d
+            return e
+        page_ed = 'M' if 'M' in eds or not eds else sorted(eds)[0]
 
         paras = {}
         for para_id, line_id, pali in epi.execute(
@@ -207,13 +338,15 @@ def build(args):
         current = None    # the Myanmar page the text has reached
         previous = None   # the last paragraph of this book seen
         for i, (rend, body) in enumerate(vri, 1):
-            if i > last:
+            e = to_epi(i)  # the ePitaka paragraph this one is
+            if e > last:
                 break
-            found = markers_in(body)
-            if i in epi_paras:
-                target = i
-            elif i not in owned:
-                k = bisect.bisect_right(owned_sorted, i)
+            found = [(ed, vol, PAGE_FIXES.get((vri_name, i, ed, page), page), at)
+                     for ed, vol, page, at in markers_in(body)]
+            if e in epi_paras:
+                target = e
+            elif e not in owned:
+                k = bisect.bisect_right(owned_sorted, e)
                 target = owned_sorted[k] if k < len(owned_sorted) else None
                 if target not in epi_paras:
                     target = None
@@ -221,7 +354,7 @@ def build(args):
                 target = None
             if target is None:
                 for ed, vol, page, _ in found:
-                    if ed == 'M':
+                    if ed == page_ed:
                         current = (vol, page)
                 continue
 
@@ -235,14 +368,14 @@ def build(args):
                 breaks.append((target, line, 0) + (current or (None, None))
                               + (1, True))
             previous = target
-            if target == i:
+            if target == e:
                 vri_words = tokenize(PB_RE.sub(' ', body))
                 for ed, vol, page, at in found:
                     offset, exact = map_offset(vri_words, para.words, at)
                     line, word = para.place(offset)
-                    marks.append((i, line, word, ed, vol, page, int(exact)))
-                    if ed == 'M':
-                        breaks.append((i, line, word, vol, page, int(exact),
+                    marks.append((e, line, word, ed, vol, page, int(exact)))
+                    if ed == page_ed:
+                        breaks.append((e, line, word, vol, page, int(exact),
                                        False))
                         current = (vol, page)
             else:
@@ -250,52 +383,58 @@ def build(args):
                 for ed, vol, page, _ in found:
                     marks.append((target, line, 0, ed, vol, page,
                                   int(rend == 'hangnum')))
-                    if ed == 'M':
+                    if ed == page_ed:
                         breaks.append((target, line, 0, vol, page,
                                        int(rend == 'hangnum'), False))
                         current = (vol, page)
 
         if not any(not b[6] for b in breaks):
-            report.append(f'{book}: no Myanmar pages, left out')
-            continue
-        # Where the book starts, or comes back, it is on the page the text
-        # before it reached, but only if the next marker carries that page
-        # on (Moh starts part way down page 95 and 96 follows). A book that
-        # starts its own numbering, as each book in abh06t does from 1, is
-        # on its own first page.
-        resolved = []
-        for k, b in enumerate(breaks):
-            if b[6]:
-                nxt = next((c for c in breaks[k + 1:] if not c[6]), None)
-                continues = (nxt is not None and b[4] is not None and
-                             nxt[3] == b[3] and nxt[4] == b[4] + 1)
-                if not continues:
-                    if nxt is None:
-                        continue
-                    b = b[:3] + nxt[3:5] + (1, True)
-            resolved.append(b[:6])
-        merged = []
-        for b in resolved:
-            if merged and b[3:5] == merged[-1][3:5]:
-                continue
-            if merged and b[:3] == merged[-1][:3]:
-                # Two pages starting at one place: the later one wins.
-                merged[-1] = b
-                continue
-            merged.append(b)
+            # No printed page numbers: even pages of about SYNTH_WORDS
+            # words, each starting at a sentence, marked inexact.
+            pages = synth_pages(order, epi_paras)
+            volumes = [(0, pages)]
+            report.append(f'{book}: no printed page numbers, '
+                          f'{len(pages)} made-up pages')
+            merged = None
+        else:
+            merged = []
+            # Where the book starts, or comes back, it is on the page the text
+            # before it reached, but only if the next marker carries that page
+            # on (Moh starts part way down page 95 and 96 follows). A book that
+            # starts its own numbering, as each book in abh06t does from 1, is
+            # on its own first page.
+            resolved = []
+            for k, b in enumerate(breaks):
+                if b[6]:
+                    nxt = next((c for c in breaks[k + 1:] if not c[6]), None)
+                    continues = (nxt is not None and b[4] is not None and
+                                 nxt[3] == b[3] and nxt[4] == b[4] + 1)
+                    if not continues:
+                        if nxt is None:
+                            continue
+                        b = b[:3] + nxt[3:5] + (1, True)
+                resolved.append(b[:6])
+            for b in resolved:
+                if merged and b[3:5] == merged[-1][3:5]:
+                    continue
+                if merged and b[:3] == merged[-1][:3]:
+                    # Two pages starting at one place: the later one wins.
+                    merged[-1] = b
+                    continue
+                merged.append(b)
 
-        # One TPR book per printed volume, as TPR has always split them,
-        # so that page numbers are the printed ones.
-        volumes = []
-        for b in merged:
-            if not volumes or volumes[-1][0] != b[3]:
-                volumes.append((b[3], []))
-            pages = volumes[-1][1]
-            if pages and b[4] <= pages[-1][3]:
-                report.append(f'{book}: page {b[4]} of volume {b[3]} out of '
-                              f'order after {pages[-1][3]}, dropped')
-                continue
-            pages.append((b[0], b[1], b[2], b[4], b[5]))
+            # One TPR book per printed volume, as TPR has always split them,
+            # so that page numbers are the printed ones.
+            volumes = []
+            for b in merged:
+                if not volumes or volumes[-1][0] != b[3]:
+                    volumes.append((b[3], []))
+                pages = volumes[-1][1]
+                if pages and b[4] <= pages[-1][3]:
+                    report.append(f'{book}: page {b[4]} of volume {b[3]} out of '
+                                  f'order after {pages[-1][3]}, dropped')
+                    continue
+                pages.append((b[0], b[1], b[2], b[4], b[5]))
 
         for para, line, word, ed, vol, page, exact in marks:
             out.execute('INSERT INTO page_mark VALUES (?,?,?,?,?,?,?,?)',
@@ -303,7 +442,8 @@ def build(args):
 
         # Verse lines break without opening a prose paragraph.
         for i in order:
-            rend = vri[i - 1][0] if i <= len(vri) else ''
+            v = to_vri(i)
+            rend = vri[v - 1][0] if v <= len(vri) else ''  # none: no VRI
             if rend.startswith('gatha'):
                 out.execute('INSERT OR REPLACE INTO sentence_ext '
                             '(book_id, para_id, line_id, glue_state) '
@@ -311,12 +451,6 @@ def build(args):
                             (book, i, epi_paras[i].lines[0][0], 'verse'))
 
         numerals = ['pa', 'du', 'ta', 'ca', 'pañca']
-        key = (basket, category)
-        if key not in sort_base:
-            after = SORT_AFTER.get(key)
-            row = tpr.execute('SELECT sort_order FROM books WHERE id = ?',
-                              (after,)).fetchone() if after else None
-            sort_base[key] = (row[0] if row else 9000)
         vripara = [(para_id, int(m.group()))
                    for para_id, v in epi.execute(
                        "SELECT para_id, vripara FROM sentences WHERE book_id = ? "
@@ -349,20 +483,21 @@ def build(args):
                 out.execute('INSERT INTO paragraphs VALUES (?,?,?)',
                             (vid, number, page))
 
-            sort_base[key] += 1
             out.execute('INSERT INTO books VALUES (?,?,?,?,?,?,?,?)',
                         (vid, basket, category, vname, pages[0][3],
-                         pages[-1][3], len(pages), sort_base[key]))
+                         pages[-1][3], len(pages), sort + k))
             inexact = sum(1 for b in pages if not b[4])
             report.append(f'{book:18} -> {vid:15} pages {pages[0][3]}-'
                           f'{pages[-1][3]} ({len(pages)}), '
                           f'{inexact} placed inexactly')
-        report.append(f'{"":18}    {len(marks)} page marks (M, V, P)')
+        report.append(f'{"":18}    {len(marks)} page marks ({page_ed} pages)')
 
     books = [r[0] for r in out.execute('SELECT DISTINCT book_id FROM page_break')]
     tpr_ids = [r[0] for r in out.execute('SELECT id FROM books ORDER BY sort_order')]
     in_list = ','.join(f"'{b}'" for b in tpr_ids)
     epi_list = ','.join(f"'{b}'" for b in books)
+    cats = [r[0] for r in out.execute('SELECT id FROM category')]
+    cat_list = ','.join(f"'{c}'" for c in cats) or "''"
 
     out.executemany('INSERT INTO meta VALUES (?,?)', [
         ('id', PACKAGE_ID),
@@ -375,6 +510,7 @@ def build(args):
     # Rows these books own are cleared first, so applying again (after an
     # update replaces the databases, or a newer package) leaves one copy.
     clear = [
+        ('sql', None, f'DELETE FROM main.category WHERE id IN ({cat_list})'),
         ('sql', None, f'DELETE FROM main.books WHERE id IN ({in_list})'),
         ('sql', None, f'DELETE FROM main.paragraphs WHERE book_id IN ({in_list})'),
         ('sql', None, f'DELETE FROM ext.page_break WHERE tpr_book IN ({in_list})'),
@@ -382,6 +518,7 @@ def build(args):
         ('sql', None, f'DELETE FROM ext.sentence_ext WHERE book_id IN ({epi_list})'),
     ]
     steps = [('install', *c) for c in clear] + [
+        ('install', 'copy', 'main.category', 'category'),
         ('install', 'copy', 'main.books', 'books'),
         ('install', 'copy', 'main.paragraphs', 'paragraphs'),
         ('install', 'copy', 'ext.page_break', 'page_break'),

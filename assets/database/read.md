@@ -67,6 +67,28 @@ built into both this file and `tpr_extension.db`, by applying the install
 steps of `missing_books.pkg.db` (from `tools/extension_packages/`) to the two
 files before they are split.
 
+Since version 64 the same package (version 2) carries every other ePitaka
+book TPR had no pages for: the Jātaka-ṭīkā, the Visuddhimagga-nidānakathā
+and ePitaka's Añña collections, 59 books in all. A database release is built
+from the shipped parts, in this order:
+
+```
+cat tipitaka_pali_part.* > tipitaka_pali.db    # and epitaka, tpr_extension
+python tools/epitaka_migration/build_shipping_db.py --source epitaka.db --clean-only
+python tools/extension_packages/build_missing_books.py --epitaka epitaka.db \
+    --tpr tipitaka_pali.db --vri <romn folder> --out missing_books.pkg.db --books <new>
+python tools/extension_packages/apply_package.py --pkg missing_books.pkg.db \
+    --main tipitaka_pali.db --ext tpr_extension.db --epi epitaka.db
+sqlite3 tipitaka_pali.db "ATTACH 'tpr_extension.db' AS ext" \
+    ".read tools/epitaka_migration/data_fixes.sql"
+```
+
+The text clean comes first, because page offsets count the words of the
+cleaned text. `data_fixes.sql` fixes in the data what the app used to patch
+at startup (see `lib/services/database/data_patches.dart`); run it at every
+release, it is safe to repeat. Then split, check that only a few parts
+changed, and write SHA256SUMS. Version 64 changed 4 of the 18 parts.
+
 Do not VACUUM a shipped database after changing it. VACUUM rewrites every
 page, so every part changes and an Android update downloads the whole
 database again. Left alone, new rows go at the end and most parts stay
