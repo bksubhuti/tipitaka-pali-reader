@@ -11,7 +11,6 @@ import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:streaming_shared_preferences/streaming_shared_preferences.dart';
 import 'package:tipitaka_pali/business_logic/models/bookmark.dart';
@@ -412,14 +411,6 @@ class _AppState extends State<App> with WindowListener {
     // Path to the general Download directory
     String path = '/storage/emulated/0/Download';
     return File('$path/$filename');
-  }
-
-  Future<bool> requestStoragePermission() async {
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
-      status = await Permission.storage.request();
-    }
-    return status.isGranted;
   }
 
   // --- 4. LISTENER CALLBACK ---

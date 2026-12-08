@@ -7,7 +7,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   flutter_tts
   irondash_engine_context
-  permission_handler_windows
   screen_retriever_windows
   share_plus
   super_native_extensions

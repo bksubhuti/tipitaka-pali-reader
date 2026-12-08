@@ -43,12 +43,6 @@ post_install do |installer|
     
     target.build_configurations.each do |config|
       config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-      # Strip unused permissions from permission_handler to avoid App Store rejections
-      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
-        '$(inherited)',
-        # We only enable photos, stripping camera, mic, contacts, etc.
-        'PERMISSION_PHOTOS=1',
-      ]
     end
   end
 end

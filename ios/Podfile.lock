@@ -8,8 +8,6 @@ PODS:
     - Flutter
   - irondash_engine_context (0.0.1):
     - Flutter
-  - permission_handler_apple (9.3.0):
-    - Flutter
   - super_native_extensions (0.0.1):
     - Flutter
 
@@ -19,7 +17,6 @@ DEPENDENCIES:
   - flutter_keyboard_visibility (from `.symlinks/plugins/flutter_keyboard_visibility/ios`)
   - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
   - irondash_engine_context (from `.symlinks/plugins/irondash_engine_context/ios`)
-  - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
   - super_native_extensions (from `.symlinks/plugins/super_native_extensions/ios`)
 
 EXTERNAL SOURCES:
@@ -33,8 +30,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/flutter_tts/ios"
   irondash_engine_context:
     :path: ".symlinks/plugins/irondash_engine_context/ios"
-  permission_handler_apple:
-    :path: ".symlinks/plugins/permission_handler_apple/ios"
   super_native_extensions:
     :path: ".symlinks/plugins/super_native_extensions/ios"
 
@@ -44,9 +39,8 @@ SPEC CHECKSUMS:
   flutter_keyboard_visibility: 4625131e43015dbbe759d9b20daaf77e0e3f6619
   flutter_tts: 35ac3c7d42412733e795ea96ad2d7e05d0a75113
   irondash_engine_context: 8e58ca8e0212ee9d1c7dc6a42121849986c88486
-  permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
   super_native_extensions: b763c02dc3a8fd078389f410bf15149179020cb4
 
-PODFILE CHECKSUM: 02376ac410bb808b83f7c91b0d80019e554d0eb5
+PODFILE CHECKSUM: 3b3b683887e06b92d815f22217d21c6c6ce7f89e
 
 COCOAPODS: 1.16.2
