@@ -30,6 +30,18 @@
   </description>
 
   <releases>
+    <release version="3.1.12+143" date="2026-12-08">
+      <description>
+        <p>
+          Every book of the ePitaka edition can now be read.
+        </p>
+        <ul>
+          <li>59 more books: the Jātaka-ṭīkā, the Visuddhimagga-nidānakathā, the Saṅgāyana questions and answers, and the Añña collections (Leḍī Sayāḍo, Buddha-vandanā, Vaṃsa, Nīti, Pakiṇṇaka, Sīhaḷa)</li>
+          <li>Their translations show with the Pāḷi, and search finds them</li>
+          <li>Fixes to the page data: no more doubled or stray pages, and faster contents for later volumes</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1.11+142" date="2026-12-03">
       <description>
         <p>
