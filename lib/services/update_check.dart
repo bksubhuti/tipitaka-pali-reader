@@ -26,6 +26,10 @@ class UpdateCheck {
   /// The store page to update from, once an update is due; null until then.
   static final ValueNotifier<Uri?> storePage = ValueNotifier(null);
 
+  /// The home-screen video (url, title) from messages.json `general.video`,
+  /// unless there is none or the reader put it in the bin.
+  static final ValueNotifier<(String, String)?> video = ValueNotifier(null);
+
   static bool _started = false;
 
   /// Checks once per start of the app.
@@ -45,6 +49,10 @@ class UpdateCheck {
           final data = jsonDecode(response.body) as Map<String, dynamic>;
           final latest = _buildOf('${data[_platform]?['currentVersion']}');
           if (latest != null) Prefs.latestBuild = latest;
+          final v = data['general']?['video'];
+          final url = v is Map ? '${v['url'] ?? ''}' : '';
+          Prefs.homeVideoUrl = url.startsWith('https://') ? url : '';
+          Prefs.homeVideoTitle = v is Map ? '${v['title'] ?? ''}' : '';
           Prefs.updateCheckedOn = today;
         }
       } catch (e) {
@@ -52,6 +60,7 @@ class UpdateCheck {
         debugPrint('update check failed: $e');
       }
     }
+    _showVideo();
     if (Prefs.latestBuild - own >= behind &&
         Prefs.latestBuild > Prefs.updateDismissedBuild) {
       storePage.value = page;
@@ -62,6 +71,19 @@ class UpdateCheck {
   static void dismiss() {
     Prefs.updateDismissedBuild = Prefs.latestBuild;
     storePage.value = null;
+  }
+
+  static void _showVideo() {
+    final url = Prefs.homeVideoUrl;
+    video.value = url.isEmpty || url == Prefs.homeVideoDismissed
+        ? null
+        : (url, Prefs.homeVideoTitle);
+  }
+
+  /// Puts the video away until messages.json names another.
+  static void dismissVideo() {
+    Prefs.homeVideoDismissed = Prefs.homeVideoUrl;
+    video.value = null;
   }
 
   /// The entry in messages.json for this install. On Linux, the Flathub

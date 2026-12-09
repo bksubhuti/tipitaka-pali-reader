@@ -18,6 +18,7 @@ import '../home/search_page/search_page.dart';
 import '../../widgets/paper_background.dart';
 import 'widgets/home_shortcuts.dart';
 import '../../widgets/update_button.dart';
+import '../../widgets/home_video_button.dart';
 import 'package:tipitaka_pali/ui/widgets/tpr_research_card.dart';
 import 'widgets/quote_of_day.dart';
 
@@ -563,6 +564,8 @@ class _HomeView extends StatelessWidget {
                   ),
                   // A newer build in the store: a small button above the quote.
                   const UpdateButton(),
+                  // The video named in messages.json, until put in the bin.
+                  const HomeVideoButton(),
                   // TPR Research on the web, until put in the bin.
                   const TprResearchCard(),
                   const QuoteOfDayCard(),

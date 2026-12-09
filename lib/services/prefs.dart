@@ -136,6 +136,9 @@ const String hideTranslationNagPref = "hideTranslationNag";
 const String updateCheckedOnPref = "updateCheckedOn";
 const String latestBuildPref = "latestBuild";
 const String updateDismissedBuildPref = "updateDismissedBuild";
+const String homeVideoUrlPref = "homeVideoUrl";
+const String homeVideoTitlePref = "homeVideoTitle";
+const String homeVideoDismissedPref = "homeVideoDismissed";
 const String hideAiSearchNagPref = "hideAiSearchNag";
 const String aiTermsOfServicePref = "aiTermsOfService";
 const String quoteListPref = "quoteList";
@@ -899,6 +902,22 @@ class Prefs {
       instance.getInt(updateDismissedBuildPref) ?? 0;
   static set updateDismissedBuild(int value) =>
       instance.setInt(updateDismissedBuildPref, value);
+
+  /// The home-screen video named in messages.json (general.video), as last
+  /// read; empty when there is none. See UpdateCheck.
+  static String get homeVideoUrl => instance.getString(homeVideoUrlPref) ?? '';
+  static set homeVideoUrl(String value) =>
+      instance.setString(homeVideoUrlPref, value);
+  static String get homeVideoTitle =>
+      instance.getString(homeVideoTitlePref) ?? '';
+  static set homeVideoTitle(String value) =>
+      instance.setString(homeVideoTitlePref, value);
+
+  /// The video URL the reader put in the bin: a new video brings it back.
+  static String get homeVideoDismissed =>
+      instance.getString(homeVideoDismissedPref) ?? '';
+  static set homeVideoDismissed(String value) =>
+      instance.setString(homeVideoDismissedPref, value);
 
   static bool get hideTranslationNag =>
       instance.getBool(hideTranslationNagPref) ?? defaultHideTranslationNag;
