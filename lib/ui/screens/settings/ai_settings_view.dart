@@ -770,15 +770,23 @@ class _AiSettingsViewState extends State<AiSettingsView> {
                     'for you.'),
               ],
             ),
-            subtitle: const SelectableText(_webConnector),
-            trailing: OutlinedButton(
-              onPressed: () {
-                Clipboard.setData(const ClipboardData(text: _webConnector));
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text('Copied. Add it in your AI app as a custom '
-                        'connector.')));
-              },
-              child: const Text('Copy'),
+            // The button under the name, not beside it: on a phone it left
+            // the name a letter to a line.
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SelectableText(_webConnector),
+                const SizedBox(height: 4),
+                OutlinedButton(
+                  onPressed: () {
+                    Clipboard.setData(const ClipboardData(text: _webConnector));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('Copied. Add it in your AI app as a '
+                            'custom connector.')));
+                  },
+                  child: const Text('Copy'),
+                ),
+              ],
             ),
           ),
           _setupRow(
@@ -837,13 +845,21 @@ class _AiSettingsViewState extends State<AiSettingsView> {
           SettingInfoButton(info),
         ],
       ),
-      subtitle: TprResearch.isSetUp(app) ? const Text('Set up ✓') : null,
-      trailing: OutlinedButton(
-        onPressed: () async {
-          await show(context);
-          if (mounted) setState(() {});
-        },
-        child: const Text('Set up'),
+      // The button under the name, not beside it: on a phone it left the
+      // name a letter to a line.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (TprResearch.isSetUp(app)) const Text('Set up ✓'),
+          const SizedBox(height: 4),
+          OutlinedButton(
+            onPressed: () async {
+              await show(context);
+              if (mounted) setState(() {});
+            },
+            child: const Text('Set up'),
+          ),
+        ],
       ),
     );
   }
