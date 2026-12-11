@@ -34,6 +34,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # flutter-action's setup.sh unzips the SDK in Git Bash, and the
+      # windows-latest image stopped carrying unzip (Dec 2026).
+      - name: Install unzip
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip --no-progress -y
+          }
+
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
