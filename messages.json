@@ -4,7 +4,11 @@
     "messageDate": "20250507",
     "peuDate": "March, 2025",
     "dpdDate": "March, 2025",
-    "tprResearchVersion": "1.2.7"
+    "tprResearchVersion": "1.2.7",
+    "video": {
+      "url": "https://youtu.be/YEWX7hYMzE0",
+      "title": "Video: TPR Research demo"
+    }
   },
   "android": {
     "currentVersion": "3.1.4+135",

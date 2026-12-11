@@ -27,27 +27,53 @@ class _HomeVideoButtonState extends State<HomeVideoButton> {
       builder: (context, video, _) {
         if (video == null) return const SizedBox.shrink();
         final (url, title) = video;
+        final theme = Theme.of(context);
+        void open() =>
+            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        // A card like the TPR Research one below it.
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12, left: 16, right: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.play_circle_outline),
-                  label: Text(title.isEmpty ? 'Watch the video' : title,
-                      textAlign: TextAlign.center),
-                  onPressed: () => launchUrl(Uri.parse(url),
-                      mode: LaunchMode.externalApplication),
+          padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: open,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 4, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          // YouTube's red play button.
+                          const Icon(Icons.smart_display,
+                              color: Color(0xFFFF0000), size: 28),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(title.isEmpty ? 'New video' : title,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold)),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 20),
+                            tooltip: 'Remove',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: UpdateCheck.dismissVideo,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.play_arrow),
+                        label: const Text('Watch on YouTube'),
+                        onPressed: open,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                tooltip: 'Remove',
-                visualDensity: VisualDensity.compact,
-                onPressed: UpdateCheck.dismissVideo,
-              ),
-            ],
+            ),
           ),
         );
       },
