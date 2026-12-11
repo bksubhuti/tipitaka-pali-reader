@@ -30,6 +30,17 @@
   </description>
 
   <releases>
+    <release version="3.1.13+144" date="2026-12-11">
+      <description>
+        <p>
+          Smaller improvements.
+        </p>
+        <ul>
+          <li>A video about TPR Research on the home screen</li>
+          <li>AI settings: the TPR Research setup buttons sit under each app's name</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1.12+143" date="2026-12-08">
       <description>
         <p>
