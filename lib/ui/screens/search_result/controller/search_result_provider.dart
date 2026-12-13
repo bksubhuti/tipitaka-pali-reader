@@ -96,10 +96,16 @@ class SearchResultController extends ChangeNotifier {
 
     // Filter sub category: We do the same here, maintaining the
     // sequence we just built in firstFilterdList.
+    // A book whose id names none of the sub-categories (most of the Añña:
+    // annya_le…, annya_va…, annya_ni…) is not in any of them, so the filter
+    // does not apply to it. It used to drop every such result: a phrase in
+    // the Anudīpanī was found and then shown as "Cannot find".
+    final subCategories = filterController.subCategoryFilters.keys;
     if (selectedSubCategoryFilters.isNotEmpty) {
       secondFilterdList.addAll(firstFilterdList.where((searchResult) {
-        return selectedSubCategoryFilters
-            .any((element) => searchResult.book.id.contains(element));
+        final id = searchResult.book.id;
+        if (!subCategories.any(id.contains)) return true;
+        return selectedSubCategoryFilters.any(id.contains);
       }));
     } else {
       secondFilterdList.addAll(firstFilterdList);
