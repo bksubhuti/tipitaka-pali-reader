@@ -88,6 +88,8 @@ class FtsDatabaseRepository implements FtsRespository {
     // passage, so a phrase that is nowhere came back as hundreds of loose
     // matches (#325). Nothing found is the honest answer.
     if (paliResults.isEmpty && translationResults.isEmpty) {
+      final joined = await _hyphenJoinedSearch(phrase, queryMode);
+      if (joined.isNotEmpty) return joined;
       if (queryMode == QueryMode.exact) return const [];
       return await _mixedLanguageSearch(phrase);
     }
@@ -395,6 +397,28 @@ class FtsDatabaseRepository implements FtsRespository {
   String _exactFilter(String ftsTable, String phrase) =>
       sentenceIndex ? '' : " AND $ftsTable.content LIKE '%$phrase%'";
 
+  /// The Pali searched once more with the text's hyphens taken out.
+  ///
+  /// ePitaka writes some compounds with a hyphen, `chaṭhāna-matikkamma`, in
+  /// 17,700 sentences, most of them in the Ṭīkā and the Añña books. The index
+  /// splits at the hyphen, so the compound typed whole, as other editions
+  /// print it, matched nothing. This reads the sentences themselves, so it is
+  /// slower (under a second on a Mac), and runs only when nothing else was
+  /// found. A later index can hold the joined form instead.
+  Future<List<SearchResult>> _hyphenJoinedSearch(
+      String phrase, QueryMode queryMode) async {
+    if (!sentenceIndex || queryMode == QueryMode.anywhere) return const [];
+    if (SentenceFtsBuilder.plainForm(phrase).isEmpty) return const [];
+    try {
+      return await _queryContentless(phrase, QueryMode.anywhere, 0,
+          isTranslation: false,
+          ignoreHyphens: true,
+          ordered: queryMode == QueryMode.exact);
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Finds passages holding every word of the query, in either language.
   ///
   /// A reader who types "bhagava Blessed One" is asking for a passage where
@@ -667,7 +691,9 @@ class FtsDatabaseRepository implements FtsRespository {
 
   Future<List<SearchResult>> _queryContentless(
       String phrase, QueryMode queryMode, int wordDistance,
-      {required bool isTranslation}) async {
+      {required bool isTranslation,
+      bool ignoreHyphens = false,
+      bool ordered = false}) async {
     final db = await databaseHelper.database;
     final ftsTable = isTranslation ? translationTable : paliTable;
     final safePhrase = phrase.replaceAll("'", "''");
@@ -720,12 +746,25 @@ class FtsDatabaseRepository implements FtsRespository {
       // partial words, and a partial word does not span a sentence.
       final lang = shown.isEmpty ? null : shown.first;
       if (isTranslation && lang == null) return const [];
+      final pali = ignoreHyphens ? "replace(pali, '-', '')" : 'pali';
       final source = isTranslation
           ? '(SELECT book_id, para_id, translation AS text '
               'FROM lang_$lang.sentences)'
-          : '(SELECT book_id, para_id, pali AS text FROM epi.sentences '
+          : '(SELECT book_id, para_id, $pali AS text FROM epi.sentences '
               'UNION ALL '
-              'SELECT book_id, para_id, pali AS text FROM ext.extra_sentence)';
+              'SELECT book_id, para_id, $pali AS text FROM ext.extra_sentence)';
+      // Without hyphens every word is looked for in the one sentence: in the
+      // order typed for an exact search, in any order otherwise. See
+      // _hyphenJoinedSearch. plainForm leaves only letters and digits, so
+      // the words are safe inside the quotes.
+      final plain = SentenceFtsBuilder.plainForm(phrase)
+          .split(' ')
+          .where((w) => w.isNotEmpty);
+      final where = !ignoreHyphens
+          ? "s.text LIKE '%$safePhrase%'"
+          : ordered
+              ? "s.text LIKE '%${plain.join('%')}%'"
+              : plain.map((w) => "s.text LIKE '%$w%'").join(' AND ');
       sql = '''
       SELECT DISTINCT u.id, u.bookid, books.name, u.page, u.page_map,
              u.epi_book, u.start_para, u.end_para, u.sutta_name,
@@ -734,7 +773,7 @@ class FtsDatabaseRepository implements FtsRespository {
       JOIN search_unit u ON u.epi_book = s.book_id
         AND s.para_id BETWEEN u.start_para AND u.end_para
       JOIN books ON u.bookid = books.id
-      WHERE s.text LIKE '%$safePhrase%'
+      WHERE $where
       ORDER BY books.sort_order ASC
       LIMIT $_candidateLimit
       ''';
