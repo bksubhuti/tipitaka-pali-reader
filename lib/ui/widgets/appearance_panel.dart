@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,23 +9,33 @@ import '../../providers/font_provider.dart';
 import '../../services/prefs.dart';
 import '../../services/provider/script_language_provider.dart';
 import '../../services/provider/theme_change_notifier.dart';
+import '../screens/settings/view_settings_view.dart';
 import '../../utils/pali_script_converter.dart';
 
 /// The redesign's appearance panel, for quick changes while reading:
 /// typeface, text size, margins and page. Opened from Aa beside the tabs.
 /// Each change goes where Settings puts it, so the two agree; the full
 /// lists stay in Settings.
-Future<void> showAppearancePanel(BuildContext context) {
+Future<void> showAppearancePanel(BuildContext context, {Rect? anchor}) {
   return showDialog(
     context: context,
     barrierColor: Colors.transparent,
-    builder: (_) => const Align(
-      alignment: Alignment.topRight,
-      child: Padding(
-        padding: EdgeInsets.only(top: 48, right: 12),
-        child: _AppearancePanel(),
-      ),
-    ),
+    builder: (context) {
+      const panel = _AppearancePanel();
+      if (anchor == null) return const Center(child: panel);
+      // Just above the button, kept on the screen.
+      final screen = MediaQuery.sizeOf(context);
+      return Stack(children: [
+        Positioned(
+          left: (anchor.left - 24).clamp(8.0, max(8.0, screen.width - 388)),
+          bottom: max(8.0, screen.height - anchor.top + 8),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: anchor.top - 16),
+            child: const SingleChildScrollView(child: panel),
+          ),
+        ),
+      ]);
+    },
   );
 }
 
@@ -246,6 +258,28 @@ class _AppearancePanelState extends State<_AppearancePanel> {
                 pageChoice(PageTheme.dark, 'Night', Look.page(dark: true),
                     Look.ink(dark: true)),
               ]),
+              const SizedBox(height: 8),
+              // Everything else about the page: translations, display,
+              // the full font lists.
+              TextButton(
+                onPressed: () {
+                  // Opened from the navigator, as this panel is gone.
+                  final outer = Navigator.of(context).context;
+                  Navigator.pop(context);
+                  showDialog(
+                    context: outer,
+                    builder: (context) => Dialog(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: const SingleChildScrollView(
+                          child: ViewSettingsView(isMobilePopup: true),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('More settings'),
+              ),
             ],
           ),
         ),

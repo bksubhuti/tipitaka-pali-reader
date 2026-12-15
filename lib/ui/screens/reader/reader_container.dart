@@ -1,4 +1,3 @@
-import '../../widgets/appearance_panel.dart';
 import 'package:tipitaka_pali/ui/screens/home/tipitaka_page.dart';
 import 'package:tipitaka_pali/providers/navigation_provider.dart';
 import 'package:tipitaka_pali/data/flex_theme_data.dart';
@@ -674,16 +673,6 @@ class _ReaderContainerState extends State<ReaderContainer> {
                   // The home tab and the +: no books open.
                   if (tabsCount <= 2) return [];
                   return [
-                    // Appearance (typeface, size, margins, page), left of
-                    // the bin.
-                    TabButton(
-                      icon: IconProvider.data(Icons.text_fields),
-                      iconSize: 22.0,
-                      color: Look.barAccent(),
-                      hoverColor: Look.onBar(),
-                      toolTip: 'Appearance',
-                      onPressed: () => showAppearancePanel(context),
-                    ),
                     TabButton(
                       icon: IconProvider.data(Icons.delete_sweep),
                       iconSize: 22.0,
