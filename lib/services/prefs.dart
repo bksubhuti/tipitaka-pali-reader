@@ -942,7 +942,7 @@ class Prefs {
   /// The space between lines on the page, as a multiple of the text size;
   /// the redesign's 1.48 unless the reader changes it in Appearance.
   static const double minLineSpacing = 1.2;
-  static const double maxLineSpacing = 2.2;
+  static const double maxLineSpacing = 2.5;
   static ValueNotifier<double>? _lineSpacing;
   static ValueNotifier<double> get lineSpacing => _lineSpacing ??=
       ValueNotifier((instance.getDouble(lineSpacingPref) ?? 1.48)
