@@ -908,12 +908,18 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     if (sideBySide == null) {
       content = content.replaceAllMapped(
           _breakBeforeTranslation, (m) => m.group(1)!);
+      // And the break the composer puts after a translation, before the
+      // next sentence's Pāḷi: under a block it would be an empty line.
+      content = content.replaceAllMapped(
+          _breakBeforePali, (m) => m.group(1)!);
     }
     content = _changeToInlineStyle(content);
 
     return content;
   }
 
+  static final _breakBeforePali =
+      RegExp(r'<br>\s*(<span class="palitext")');
   static final _breakBeforeTranslation =
       RegExp(r'<br>\s*(<span class="translation_text")');
 
