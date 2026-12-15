@@ -315,7 +315,7 @@ class _BookTabStripState extends State<_BookTabStrip> {
                       // As tall as the books' tabs.
                       height: tabHeight,
                       child: Icon(Icons.home_outlined,
-                          size: 18,
+                          size: 21,
                           color: widget.homeSelected ? onPage : onBand),
                     ),
                   ),
@@ -345,14 +345,14 @@ class _BookTabStripState extends State<_BookTabStrip> {
                             ConstrainedBox(
                               // A long name is cut short, so that a few
                               // tabs still fit across.
-                              constraints: const BoxConstraints(maxWidth: 110),
+                              constraints: const BoxConstraints(maxWidth: 140),
                               child: Text(
                                 PaliScript.getScriptOf(
                                     script: script, romanText: book.name),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontFamily: fontName,
-                                    fontSize: 11,
+                                    fontSize: 14,
                                     color: color,
                                     fontWeight: selected
                                         ? FontWeight.w600
@@ -364,8 +364,8 @@ class _BookTabStripState extends State<_BookTabStrip> {
                               visualDensity: VisualDensity.compact,
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(
-                                  minWidth: 22, minHeight: 22),
-                              iconSize: 13,
+                                  minWidth: 30, minHeight: 30),
+                              iconSize: 16,
                               icon: Icon(Icons.close, color: color),
                               onPressed: () => widget.onClosed(index),
                             ),
