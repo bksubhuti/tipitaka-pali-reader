@@ -164,6 +164,8 @@ flutter:
     - assets/data/verses_to_know.json
     - assets/fonts/GentiumPlus-OFL.txt
     - assets/fonts/Inter-OFL.txt
+    - assets/fonts/TPRSerif-OFL.txt
+    - assets/fonts/Literata-OFL.txt
 
   fonts:
     - family: Pyidaungsu
@@ -214,6 +216,17 @@ flutter:
         - asset: assets/fonts/GentiumPlus-Regular.ttf
         - asset: assets/fonts/GentiumPlus-Italic.ttf
           style: italic
+    # TPR Serif is Lora, changed and so renamed, as Lora's licence asks
+    # (TPRSerif-OFL.txt); Literata is Google's (Literata-OFL.txt). Both
+    # from Iuliu Pop's redesign.
+    - family: TPR Serif
+      fonts:
+        - asset: assets/fonts/TPRSerif.ttf
+        - asset: assets/fonts/TPRSerif-Italic.ttf
+          style: italic
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/Literata.ttf
     - family: Open Sans
       fonts:
         - asset: assets/fonts/OpenSans-Bold.ttf

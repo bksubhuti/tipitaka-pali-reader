@@ -142,6 +142,7 @@ const String homeVideoTitlePref = "homeVideoTitle";
 const String homeVideoDismissedPref = "homeVideoDismissed";
 const String homeVideosPref = "homeVideos";
 const String pageMarginPref = "pageMargin";
+const String lineSpacingPref = "lineSpacing";
 const String hideAiSearchNagPref = "hideAiSearchNag";
 const String aiTermsOfServicePref = "aiTermsOfService";
 const String quoteListPref = "quoteList";
@@ -937,6 +938,17 @@ class Prefs {
           .clamp(minPageMargin, maxPageMargin))
     ..addListener(() =>
         instance.setDouble(pageMarginPref, _pageMargin!.value));
+
+  /// The space between lines on the page, as a multiple of the text size;
+  /// the redesign's 1.48 unless the reader changes it in Appearance.
+  static const double minLineSpacing = 1.2;
+  static const double maxLineSpacing = 2.2;
+  static ValueNotifier<double>? _lineSpacing;
+  static ValueNotifier<double> get lineSpacing => _lineSpacing ??=
+      ValueNotifier((instance.getDouble(lineSpacingPref) ?? 1.48)
+          .clamp(minLineSpacing, maxLineSpacing))
+        ..addListener(() =>
+            instance.setDouble(lineSpacingPref, _lineSpacing!.value));
 
   /// Every video in messages.json (general.videos), as a JSON list of
   /// {url, title}, newest first; empty until read. See UpdateCheck.videos.

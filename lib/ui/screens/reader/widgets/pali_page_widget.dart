@@ -393,9 +393,10 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     final readerViewController =
         Provider.of<ReaderViewController>(context, listen: false);
 
-    return ValueListenableBuilder<double>(
-      valueListenable: Prefs.pageMargin,
-      builder: (context, _, __) => ValueListenableBuilder<TtsPosition?>(
+    // The margins and line spacing set in Appearance, followed at once.
+    return ListenableBuilder(
+      listenable: Listenable.merge([Prefs.pageMargin, Prefs.lineSpacing]),
+      builder: (context, _) => ValueListenableBuilder<TtsPosition?>(
       valueListenable: context.read<TtsService>().position,
       builder: (context, position, child) {
         // Only the block holding the sentence being read marks it.
@@ -686,7 +687,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
           inherit: true,
           fontFamily: fontName,
           // Open lines, as in the redesign's reader.
-          height: Look.lineHeight),
+          height: Prefs.lineSpacing.value),
       customStylesBuilder: (element) {
         if (element.localName == 'a') {
           final isHighlight =

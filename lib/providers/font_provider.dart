@@ -17,6 +17,8 @@ class ReaderFontProvider extends ChangeNotifier {
   static const List<String> bundledFonts = [
     'Open Sans',
     'Gentium Plus',
+    'TPR Serif',
+    'Literata',
     'Noto Serif',
     'DejaVu Sans',
     'TPR Indic Roman',

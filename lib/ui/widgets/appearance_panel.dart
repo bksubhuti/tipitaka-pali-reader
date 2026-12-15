@@ -27,14 +27,24 @@ Future<void> showAppearancePanel(BuildContext context) {
   );
 }
 
-class _AppearancePanel extends StatelessWidget {
+class _AppearancePanel extends StatefulWidget {
   const _AppearancePanel();
 
-  /// Three of the Roman fonts, for a quick choice.
-  static const typefaces = ['Gentium Plus', 'Noto Serif', 'TPR Indic Roman'];
+  /// The redesign's three typefaces, for a quick choice; the rest are in
+  /// Settings.
+  static const typefaces = ['Gentium Plus', 'TPR Serif', 'Literata'];
+
+  @override
+  State<_AppearancePanel> createState() => _AppearancePanelState();
+}
+
+class _AppearancePanelState extends State<_AppearancePanel> {
+  /// Whether the typefaces are shown under the Typeface row.
+  bool _fonts = false;
 
   @override
   Widget build(BuildContext context) {
+    const typefaces = _AppearancePanel.typefaces;
     final theme = Theme.of(context);
     final fonts = context.watch<ReaderFontProvider>();
     final themes = context.watch<ThemeChangeNotifier>();
@@ -56,7 +66,7 @@ class _AppearancePanel extends StatelessWidget {
         Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(icon: const Icon(Icons.remove), onPressed: less),
           SizedBox(
-              width: 36,
+              width: 44,
               child: Text(value, textAlign: TextAlign.center, style: label)),
           IconButton(icon: const Icon(Icons.add), onPressed: more),
         ]);
@@ -127,6 +137,31 @@ class _AppearancePanel extends StatelessWidget {
               ]),
               const SizedBox(height: 8),
               if (roman)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: Material(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setState(() => _fonts = !_fonts),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                        child: Row(children: [
+                          Expanded(child: Text('Typeface', style: label)),
+                          Text(fonts.selectedFont ?? '',
+                              style: TextStyle(
+                                  color: theme.iconTheme.color, fontSize: 15)),
+                          const SizedBox(width: 8),
+                          Icon(_fonts
+                              ? Icons.keyboard_arrow_up
+                              : Icons.chevron_right),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              if (roman && _fonts)
                 for (final f in typefaces)
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
@@ -167,6 +202,24 @@ class _AppearancePanel extends StatelessWidget {
                       '${fonts.fontSize}',
                       fonts.fontSize <= 10 ? null : fonts.onDecreaseFontSize,
                       fonts.fontSize >= 60 ? null : fonts.onIncreaseFontSize)),
+              ValueListenableBuilder<double>(
+                valueListenable: Prefs.lineSpacing,
+                builder: (context, spacing, _) {
+                  void set(double v) => Prefs.lineSpacing.value = double.parse(
+                      v.clamp(Prefs.minLineSpacing, Prefs.maxLineSpacing)
+                          .toStringAsFixed(2));
+                  return row(
+                      'Line spacing',
+                      stepper(
+                          spacing.toStringAsFixed(2),
+                          spacing <= Prefs.minLineSpacing + 0.001
+                              ? null
+                              : () => set(spacing - 0.08),
+                          spacing >= Prefs.maxLineSpacing - 0.001
+                              ? null
+                              : () => set(spacing + 0.08)));
+                },
+              ),
               ValueListenableBuilder<double>(
                 valueListenable: Prefs.pageMargin,
                 builder: (context, margin, _) {

@@ -31,6 +31,10 @@ void main(List<String> args) async {
         await rootBundle.loadString('assets/fonts/GentiumPlus-OFL.txt'));
     yield LicenseEntryWithLineBreaks(['Inter'],
         await rootBundle.loadString('assets/fonts/Inter-OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['TPR Serif (Lora)'],
+        await rootBundle.loadString('assets/fonts/TPRSerif-OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Literata'],
+        await rootBundle.loadString('assets/fonts/Literata-OFL.txt'));
   });
 
   // Edge to edge on every Android, not only from 15, where it is forced:
