@@ -8,6 +8,10 @@ import 'toc.dart';
 import '../../services/provider/script_language_provider.dart';
 import '../../utils/pali_script.dart';
 
+/// The contents a fifth larger than the menus, with the library's
+/// larger rows; every level the same size, the deepest no smaller.
+const double tocScale = 1.2;
+
 abstract class TocListItem {
   late Toc toc;
   int getPageNumber();
@@ -37,7 +41,7 @@ class TocHeadingOne implements TocListItem {
       term: filterText,
       textStyle: TextStyle(
           color: colorScheme.onSurface,
-          fontSize: Prefs.uiFontSize + 2,
+          fontSize: (Prefs.uiFontSize + 3) * tocScale,
           fontWeight: FontWeight.bold,
           fontFamily: FontUtils.getfontName(script: script)),
       textStyleHighlight: TextStyle(color: colorScheme.primary),
@@ -69,7 +73,7 @@ class TocHeadingTwo implements TocListItem {
         term: filterText,
         textStyle: TextStyle(
             color: colorScheme.onSurface,
-            fontSize: Prefs.uiFontSize + 2,
+            fontSize: (Prefs.uiFontSize + 3) * tocScale,
             fontFamily: FontUtils.getfontName(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
@@ -102,7 +106,7 @@ class TocHeadingThree implements TocListItem {
         term: filterText,
         textStyle: TextStyle(
             color: colorScheme.onSurface,
-            fontSize: Prefs.uiFontSize - 1,
+            fontSize: (Prefs.uiFontSize + 3) * tocScale,
             fontFamily: FontUtils.getfontName(script: script)),
         textStyleHighlight: TextStyle(
             color: colorScheme.primary,
@@ -137,7 +141,7 @@ class TocHeadingFour implements TocListItem {
         term: filterText,
         textStyle: TextStyle(
             color: colorScheme.onSurface,
-            fontSize: Prefs.uiFontSize + 3,
+            fontSize: (Prefs.uiFontSize + 3) * tocScale,
             fontFamily: FontUtils.getfontName(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
@@ -170,7 +174,7 @@ class TocHeadingFive implements TocListItem {
         term: filterText,
         textStyle: TextStyle(
             color: colorScheme.onSurface,
-            fontSize: Prefs.uiFontSize + 3,
+            fontSize: (Prefs.uiFontSize + 3) * tocScale,
             fontFamily: FontUtils.getfontName(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
