@@ -323,6 +323,8 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
                 .read<ThemeChangeNotifier>()
                 .onChangePaliTextColor(colorValue);
           },
+          defaultColor: defaultPaliTextColor,
+          themeColor: Look.ink(dark: Prefs.pageIsDark),
         ),
       ),
     );
@@ -348,6 +350,8 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
                 .read<ThemeChangeNotifier>()
                 .onChangeTranslationColor(colorValue);
           },
+          defaultColor: defaultTranslationColor,
+          themeColor: Look.translation(dark: Prefs.pageIsDark),
         ),
       ),
     );
@@ -518,11 +522,18 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
     );
   }
 
-  void _openColorPicker(String title, int currentColor, Function(int) onSave) {
+  /// [currentColor] is the saved value; [defaultColor], the value that
+  /// means "the theme's colour", which is [themeColor] on this page. The
+  /// picker opens on the colour the page shows, and OK with nothing moved
+  /// leaves the theme's colour followed.
+  void _openColorPicker(String title, int currentColor, Function(int) onSave,
+      {required int defaultColor, required Color themeColor}) {
     final String cancelText = AppLocalizations.of(context)!.cancel;
     final String okText = AppLocalizations.of(context)!.ok;
 
-    int tempSelectedColor = currentColor;
+    final followsTheme = currentColor == defaultColor;
+    final int shown = followsTheme ? themeColor.toARGB32() : currentColor;
+    int tempSelectedColor = shown;
 
     showDialog(
       context: context,
@@ -531,7 +542,7 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
           title: Text(title),
           content: SingleChildScrollView(
             child: ColorPicker(
-              pickerColor: Color(currentColor),
+              pickerColor: Color(shown),
               onColorChanged: (Color color) {
                 tempSelectedColor = color.value;
               },
@@ -540,6 +551,14 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
             ),
           ),
           actions: [
+            // Back to the theme's colour, which then follows the theme.
+            TextButton(
+              child: const Text('Theme colour'),
+              onPressed: () {
+                onSave(defaultColor);
+                Navigator.of(dialogContext).pop();
+              },
+            ),
             TextButton(
               child: Text(cancelText),
               onPressed: () {
@@ -549,7 +568,9 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
             TextButton(
               child: Text(okText),
               onPressed: () {
-                onSave(tempSelectedColor);
+                if (!(followsTheme && tempSelectedColor == shown)) {
+                  onSave(tempSelectedColor);
+                }
                 Navigator.of(dialogContext).pop();
               },
             ),
