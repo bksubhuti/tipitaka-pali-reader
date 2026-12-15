@@ -1,3 +1,4 @@
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:flutter/material.dart';
 import 'package:tipitaka_pali/ui/screens/dictionary/widget/dict_content_view.dart';
 import 'package:tipitaka_pali/ui/widgets/xray_icon.dart';
@@ -309,7 +310,10 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
       padding: const EdgeInsets.only(left: 32.0),
       child: ListTile(
         title: Text(AppLocalizations.of(context)!.paliTextColor),
-        trailing: _colorIndicator(Color(currentPaliColor)),
+        // The colour the page shows: the look's ink until one is chosen.
+        trailing: _colorIndicator(currentPaliColor == defaultPaliTextColor
+            ? Look.ink(dark: Prefs.pageIsDark)
+            : Color(currentPaliColor)),
         onTap: () => _openColorPicker(
           AppLocalizations.of(context)!.paliTextColor,
           currentPaliColor,
@@ -325,14 +329,19 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
   }
 
   Widget _getTranslationColorSetting() {
+    // WATCH, as the Pāḷi colour does, so the circle follows a new choice.
+    final current = context.watch<ThemeChangeNotifier>().translationColor;
     return Padding(
       padding: const EdgeInsets.only(left: 32.0),
       child: ListTile(
         title: Text(AppLocalizations.of(context)!.translationColor),
-        trailing: _colorIndicator(Color(Prefs.translationColor)),
+        // The colour the page shows: the look's until one is chosen.
+        trailing: _colorIndicator(current == defaultTranslationColor
+            ? Look.translation(dark: Prefs.pageIsDark)
+            : Color(current)),
         onTap: () => _openColorPicker(
           AppLocalizations.of(context)!.translationColor,
-          Prefs.translationColor,
+          current,
           (colorValue) {
             // READ: Saves the color and notifies listeners
             context

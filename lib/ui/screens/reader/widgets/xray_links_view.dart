@@ -217,7 +217,12 @@ class _XrayLinksViewState extends State<XrayLinksView> {
                           text,
                           textStyle: TextStyle(
                             fontSize: widget.fontSize * 0.8,
-                            color: Color(Prefs.translationColor),
+                            // As the page's translations: the look's
+                            // colour until the reader chooses one.
+                            color: Prefs.translationColor ==
+                                    defaultTranslationColor
+                                ? Look.translation(dark: Prefs.pageIsDark)
+                                : Color(Prefs.translationColor),
                             fontFamily: Prefs.translationFontName(code).isEmpty
                                 ? null
                                 : Prefs.translationFontName(code),
