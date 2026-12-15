@@ -1221,6 +1221,12 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     return content.replaceAllMapped(_translationStyle, (m) {
       final font = Prefs.translationFontName(m.group(2)!);
       if (font.isEmpty) return m.group(0)!;
+      // The look is one choice: its translations are in TPR Serif, over a
+      // font that came with the app. A font from the device stays, as a
+      // language may need it to be read at all.
+      if (Look.lacquer && Prefs.translationFontFiles(m.group(2)!).isEmpty) {
+        return m.group(0)!;
+      }
       return 'style="${m.group(1)} font-family: \'$font\';" '
           'lang="${m.group(2)}"';
     });

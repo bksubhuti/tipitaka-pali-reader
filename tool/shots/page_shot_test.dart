@@ -55,7 +55,7 @@ const _block = '<p class="bodytext"><a name="s1_1"></a>'
 void main() {
   testWidgets('page block', (tester) async {
     SharedPreferences.setMockInitialValues(
-        {'selectedPageColor': 1, 'fontSize': 22});
+        {'selectedPageColor': 1, 'fontSize': 22, 'translationFont_en': 'Noto Serif'});
     await Prefs.init();
     await tester.runAsync(() async {
       await _font('Gentium Plus', [
@@ -65,6 +65,8 @@ void main() {
       await _font('TPR Serif',
           ['assets/fonts/TPRSerif.ttf', 'assets/fonts/TPRSerif-Italic.ttf']);
       await _font('Inter', ['assets/fonts/Inter.ttf']);
+      await _font('Noto Serif',
+          ['assets/fonts/NotoSerif-VariableFont_wdth,wght.ttf']);
     });
     tester.view.physicalSize = const Size(1600, 700);
     tester.view.devicePixelRatio = 2;
