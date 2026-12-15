@@ -902,10 +902,20 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
             .replaceAll(PageComposer.xrayTags, ''),
         paraId: int.tryParse(
             _firstSentence.firstMatch(widget.htmlContent)?.group(1) ?? ''));
+    // As in the redesign, each translation is a block of its own under its
+    // sentence, so the break before it goes. Side by side keeps it: the
+    // rows are cut there.
+    if (sideBySide == null) {
+      content = content.replaceAllMapped(
+          _breakBeforeTranslation, (m) => m.group(1)!);
+    }
     content = _changeToInlineStyle(content);
 
     return content;
   }
+
+  static final _breakBeforeTranslation =
+      RegExp(r'<br>\s*(<span class="translation_text")');
 
   String _removeHiddenTags(String content) {
     return content.replaceAll(RegExp(r'<a name="para[^"]*">'), '');
@@ -1066,9 +1076,15 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     // Prepare Base Styles
     final String boldStyle = Prefs.isPaliBold ? "font-weight:bold; " : "";
 
+    // The redesign's translation: TPR Serif italic at 16/21 of the Pāḷi,
+    // indented under it, a little below it and well clear of the next
+    // sentence. A font chosen for the language in Settings is added after
+    // and wins. Side by side it stays in its row, inline.
+    final sideBySide = content.contains(SideBySide.rowBreak);
     final translationStyle = showTranslation
-        ? "font-size: 0.8em; color: ${_toCssHex(translationColorInt)};"
-            " font-style: italic;"
+        ? "font-size: 0.76em; color: ${_toCssHex(translationColorInt)};"
+            " font-style: italic; font-family: 'TPR Serif';"
+            "${sideBySide || !showPali ? '' : ' display: block; margin: 4px 0 1.3em 15px;'}"
         : "display: none;";
 
     final paliStyle =
