@@ -147,7 +147,6 @@ class _TipitakaPageState extends State<TipitakaPage> {
         if (columns == null) return const SizedBox(height: 200);
         return LayoutBuilder(builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final perRow = width >= 1000 ? 4 : (width >= 560 ? 2 : 1);
           final header = Column(children: [
             Text('Tipiṭaka',
                 style: TextStyle(
@@ -172,27 +171,56 @@ class _TipitakaPageState extends State<TipitakaPage> {
             ]),
             const SizedBox(height: 32),
           ]);
-          final rows = <Widget>[];
-          for (var i = 0; i < columns.length; i += perRow) {
-            final slice = columns.sublist(
-                i, (i + perRow).clamp(0, columns.length));
-            rows.add(IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var j = 0; j < slice.length; j++) ...[
-                    if (j > 0) VerticalDivider(color: rule, width: 1),
-                    Expanded(
-                        child: Padding(
-                      padding: EdgeInsets.fromLTRB(j == 0 ? 0 : 28, 0, 20, 36),
-                      child: _column(slice[j], heading, ink, quiet),
-                    )),
+          // The three piṭakas side by side; Añña under them across the
+          // whole width, its groups spread over columns of their own.
+          final pitakas = columns.take(3).toList();
+          final others = columns.skip(3).toList();
+          Widget band(List<Widget> cells) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var j = 0; j < cells.length; j++) ...[
+                      if (j > 0) VerticalDivider(color: rule, width: 1),
+                      Expanded(
+                          child: Padding(
+                        padding:
+                            EdgeInsets.fromLTRB(j == 0 ? 0 : 28, 0, 20, 36),
+                        child: cells[j],
+                      )),
+                    ],
                   ],
-                  for (var k = slice.length; k < perRow; k++)
-                    const Expanded(child: SizedBox()),
-                ],
-              ),
-            ));
+                ),
+              );
+          final rows = <Widget>[];
+          if (width >= 760) {
+            rows.add(band([
+              for (final c in pitakas) _column(c, heading, ink, quiet),
+            ]));
+          } else {
+            for (final c in pitakas) {
+              rows.add(Padding(
+                padding: const EdgeInsets.only(bottom: 36),
+                child: _column(c, heading, ink, quiet),
+              ));
+            }
+          }
+          final perRow = width >= 1000 ? 3 : (width >= 560 ? 2 : 1);
+          for (final c in others) {
+            // The groups in order, down each column, then the next.
+            final per = (c.entries.length / perRow).ceil();
+            rows.add(Divider(color: rule, thickness: 1, height: 1));
+            rows.add(const SizedBox(height: 32));
+            rows.add(_heading(c, heading, quiet));
+            rows.add(band([
+              for (var k = 0; k < perRow; k++)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final e in c.entries.skip(k * per).take(per))
+                      _entry(e, '${c.pali}/${e.name}', ink, quiet, 0),
+                  ],
+                ),
+            ]));
           }
           return Padding(
             padding: const EdgeInsets.fromLTRB(32, 40, 32, 16),
@@ -206,19 +234,32 @@ class _TipitakaPageState extends State<TipitakaPage> {
     );
   }
 
+  /// A column's name, made smaller to fit rather than broken, and what it
+  /// is in English under it.
+  Widget _heading(_Column column, Color heading, Color quiet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: PaliTextView(column.pali,
+                style: TextStyle(
+                    fontStyle: FontStyle.italic,
+                    fontSize: 44,
+                    height: 1.2,
+                    color: heading)),
+          ),
+          const SizedBox(height: 6),
+          Text(column.english, style: TextStyle(fontSize: 17, color: quiet)),
+          const SizedBox(height: 22),
+        ],
+      );
+
   Widget _column(_Column column, Color heading, Color ink, Color quiet) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PaliTextView(column.pali,
-            style: TextStyle(
-                fontStyle: FontStyle.italic,
-                fontSize: 44,
-                height: 1.2,
-                color: heading)),
-        const SizedBox(height: 6),
-        Text(column.english, style: TextStyle(fontSize: 17, color: quiet)),
-        const SizedBox(height: 22),
+        _heading(column, heading, quiet),
         for (final e in column.entries)
           _entry(e, '${column.pali}/${e.name}', ink, quiet, 0),
       ],
