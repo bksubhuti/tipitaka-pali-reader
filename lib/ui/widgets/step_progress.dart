@@ -147,7 +147,7 @@ class StepProgress extends StatelessWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 12,
                                 height: 12,
                                 child: CircularProgressIndicator(
