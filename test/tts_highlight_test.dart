@@ -60,4 +60,36 @@ void main() {
         reason: 'not found: the last sentence seen');
     expect(TtsHighlight.firstSentence(page), 's59_1');
   });
+
+  group('the word being spoken', () {
+    test('counted by words with a letter, numbers and marks left out', () {
+      const spoken = '“Seyyathāpi, bhikkhave, sālisūkaṃ vā';
+      expect(TtsHighlight.wordAt(spoken, 0), 0);
+      expect(TtsHighlight.wordAt(spoken, spoken.indexOf('bhikkhave')), 1);
+      expect(TtsHighlight.wordAt(spoken, spoken.indexOf('vā')), 3);
+      // Devanāgarī, as the Pāḷi voice is given it.
+      const deva = 'सेय्यथापि, भिक्खवे । सालिसूकं';
+      expect(TtsHighlight.wordAt(deva, deva.indexOf('सालिसूकं')), 2);
+    });
+
+    test('the same word underlined on the page, past the paragraph number',
+        () {
+      const page = '<p><a name="s1_1"></a>42. “Seyyathāpi, '
+          '<b>bhik</b>khave, sālisūkaṃ vā</p>';
+      final out = TtsHighlight.highlight(page, 's1_1', 'pali', word: 1);
+      expect(out, contains('<span class="tts_word">bhik</span>'));
+      expect(out, contains('<span class="tts_word">khave,</span>'));
+      expect('tts_word_at'.allMatches(out).length, 1);
+      expect(out, isNot(contains('<span class="tts_word">42.')));
+      final first = TtsHighlight.highlight(page, 's1_1', 'pali', word: 0);
+      expect(first, contains('<span class="tts_word">“Seyyathāpi,</span>'));
+    });
+
+    test('no word given: the sentence alone is marked', () {
+      const page = '<p><a name="s1_1"></a>Taṃ kissa hetu?</p>';
+      final out = TtsHighlight.highlight(page, 's1_1', 'pali');
+      expect(out, isNot(contains('tts_word')));
+      expect(out, contains('scroll_to_tts'));
+    });
+  });
 }

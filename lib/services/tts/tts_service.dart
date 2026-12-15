@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:tipitaka_pali/business_logic/models/page_content.dart';
 import 'package:tipitaka_pali/services/language_installer.dart';
 import 'package:tipitaka_pali/services/tts/tts_plan.dart';
+import 'package:tipitaka_pali/utils/tts_highlight.dart';
 
 /// What the speech engine has to do. Behind an interface so the reading
 /// order and stopping can be tested without a voice.
@@ -18,6 +19,11 @@ abstract class TtsEngine {
   /// Completes when the text has been spoken, or when [stop] cuts it short.
   Future<void> speak(String text);
   Future<void> stop();
+
+  /// Told as each word begins, where the voice reports it: the text of the
+  /// utterance and where in it the word starts. The Windows plugin does
+  /// not report words.
+  void Function(String text, int start)? onWord;
 
   /// Whether the engine can be handed the next utterance while the current
   /// one is still speaking, each in its own language.
@@ -78,6 +84,8 @@ class FlutterTtsEngine extends TtsEngine {
     _tts.setCompletionHandler(_ended);
     _tts.setCancelHandler(_ended);
     _tts.setErrorHandler((_) => _ended(error: true));
+    _tts.setProgressHandler(
+        (text, start, end, word) => onWord?.call(text, start));
   }
 
   void _ended({bool error = false}) {
@@ -250,7 +258,19 @@ class TtsPosition {
 class TtsService extends ChangeNotifier {
   final TtsEngine _engine;
 
-  TtsService({TtsEngine? engine}) : _engine = engine ?? FlutterTtsEngine();
+  TtsService({TtsEngine? engine}) : _engine = engine ?? FlutterTtsEngine() {
+    _engine.onWord = (text, start) {
+      if (text == _speaking) word.value = TtsHighlight.wordAt(text, start);
+    };
+  }
+
+  /// The word being spoken in the sentence at [position], counted as
+  /// [TtsHighlight.wordAt] counts; null until the voice reports one.
+  final ValueNotifier<int?> word = ValueNotifier(null);
+
+  /// The text of the utterance at [position]: a word reported for any
+  /// other, as one queued ahead, is not this sentence's.
+  String? _speaking;
 
   /// Whether reading aloud can work here at all.
   static bool get isSupported =>
@@ -395,6 +415,8 @@ class TtsService extends ChangeNotifier {
           page = current.page;
           onPage?.call(page);
         }
+        _speaking = current.text;
+        word.value = null;
         position.value = TtsPosition(
           bookUuid: bookUuid,
           page: current.page,
@@ -442,6 +464,8 @@ class TtsService extends ChangeNotifier {
   }
 
   void _finished() {
+    _speaking = null;
+    word.value = null;
     position.value = null;
     if (!_playing && _bookUuid == null) return;
     _playing = false;

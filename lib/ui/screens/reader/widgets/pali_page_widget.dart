@@ -105,6 +105,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
   final GlobalKey _scrollKey = GlobalKey();
   final GlobalKey _highlightedWordScrollKey = GlobalKey();
   final GlobalKey _ttsScrollKey = GlobalKey();
+  final GlobalKey _ttsWordKey = GlobalKey();
 
   final searchTermCssClass = 'search-term';
   final currentSearchTermCssClass = 'current-search-term';
@@ -408,9 +409,38 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
             _scrollToTtsNode();
           });
         }
+        if (spoken == null) {
+          _ttsMark = null;
+          return _block(context, fontSize, fontName, readerViewController,
+              null, null);
+        }
+        // Only the block being read follows the word, so the rest of the
+        // page is not drawn again at every word.
+        return ValueListenableBuilder<int?>(
+          valueListenable: context.read<TtsService>().word,
+          builder: (context, word, _) => _block(context, fontSize, fontName,
+              readerViewController, spoken, word),
+        );
+      },
+    );
+  }
+
+  /// The block, with the sentence being read aloud marked, and its [word]
+  /// once the voice says which.
+  Widget _block(
+      BuildContext context,
+      int fontSize,
+      String? fontName,
+      ReaderViewController readerViewController,
+      TtsPosition? spoken,
+      int? word) {
+        if (spoken != null) {
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _measureTtsMark(fontSize));
+        }
         final beside = _sideBySideLanguage(context);
         String html = _formatContent(
-            widget.htmlContent, widget.script, context, spoken, beside);
+            widget.htmlContent, widget.script, context, spoken, beside, word);
         final rows = beside == null ? null : SideBySide.split(html);
         // A block that could not be split is drawn whole, without the marks
         // left for cutting it, which would show as boxes.
@@ -529,17 +559,67 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
                       break;
                     }
                   },
-                  child: Container(
-                    key: _textKey,
-                    child: rows == null
-                        ? _htmlView(html, fontSize, fontName, key: _htmlKey)
-                        : _sideBySideView(rows, fontSize, fontName),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        key: _textKey,
+                        child: rows == null
+                            ? _htmlView(html, fontSize, fontName,
+                                key: _htmlKey)
+                            : _sideBySideView(rows, fontSize, fontName),
+                      ),
+                      // The redesign's mark of the sentence being read: a
+                      // line in the margin beside its paragraph, and a dot
+                      // on the line of the word being spoken.
+                      if (spoken != null && _ttsMark != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _TtsMarkPainter(_ttsMark!,
+                                  Look.heading(dark: Prefs.pageIsDark)),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
             ));
-      },
+  }
+
+  /// Where the read-aloud mark goes, in the block's own coordinates: the
+  /// paragraph's top, bottom and left, and the height of the dot.
+  ({double top, double bottom, double left, double dot})? _ttsMark;
+
+  void _measureTtsMark(int fontSize) {
+    if (!mounted) return;
+    final root = _textKey.currentContext?.findRenderObject();
+    final start = _ttsScrollKey.currentContext?.findRenderObject();
+    if (root is! RenderBox || start is! RenderBox || !root.attached) return;
+    if (!start.attached) return;
+    // The paragraph is the outermost text the sentence's start is in.
+    RenderBox? paragraph;
+    for (RenderObject? o = start.parent; o != null && o != root; o = o.parent) {
+      if (o is RenderParagraph) paragraph = o;
+    }
+    if (paragraph == null) return;
+    final word = _ttsWordKey.currentContext?.findRenderObject();
+    final at = word is RenderBox && word.attached ? word : start;
+    final box = MatrixUtils.transformRect(
+        paragraph.getTransformTo(root), Offset.zero & paragraph.size);
+    // The anchor has no height and sits on the line's baseline; the dot
+    // goes to the middle of the letters above it.
+    final dot = at.localToGlobal(Offset.zero, ancestor: root).dy -
+        fontSize * 0.32;
+    final mark = (
+      top: box.top,
+      bottom: box.bottom,
+      left: box.left,
+      dot: dot.clamp(box.top, box.bottom),
     );
+    if (mark == _ttsMark) return;
+    setState(() => _ttsMark = mark);
   }
 
   /// The translation shown beside the Pāḷi, when the reader has asked for
@@ -678,6 +758,11 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
             child: SizedBox.shrink(key: _highlightedWordScrollKey),
           );
         }
+        if (element.localName == 'a' && element.className == 'tts_word_at') {
+          return InlineCustomWidget(
+            child: SizedBox.shrink(key: _ttsWordKey),
+          );
+        }
         if (element.localName == 'a' && element.className == 'scroll_to_tts') {
           return InlineCustomWidget(
             child: SizedBox.shrink(key: _ttsScrollKey),
@@ -754,7 +839,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
 
   String _formatContent(
       String content, Script script, BuildContext context, TtsPosition? spoken,
-      [String? sideBySide]) {
+      [String? sideBySide, int? word]) {
     // Side by side, only the translation beside the Pāḷi is drawn. Taken out
     // first, so what is counted and underlined below is what is shown.
     if (sideBySide != null) {
@@ -778,8 +863,9 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     }
 
     if (spoken != null) {
-      content =
-          TtsHighlight.highlight(content, spoken.sentence, spoken.language);
+      content = TtsHighlight.highlight(
+          content, spoken.sentence, spoken.language,
+          word: word);
     }
     // The sentence markers have done their work; drawn, each would be an
     // empty widget in the middle of the text.
@@ -1061,7 +1147,12 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       // Variables from your class
       searchTermCssClass: _markCss(),
       currentSearchTermCssClass: _markCss(strong: true),
-      'tts_highlighted': 'background: yellow; color: black;',
+      // Read aloud, as in the redesign: no colour over the sentence (the
+      // margin mark shows it), the word being spoken underlined.
+      'tts_word': 'color: ${_toCssHex(Look.heading(dark: Prefs.pageIsDark).toARGB32())}; '
+          'text-decoration: underline; '
+          'text-decoration-color: ${_toCssHex(Look.heading(dark: Prefs.pageIsDark).toARGB32())}; '
+          'text-decoration-thickness: 2px;',
       'underlined_highlight': _markCss(),
     };
 
@@ -1407,4 +1498,28 @@ String _insertBookmarkNewlines(String bookmark) {
       .replaceAll("pageNumber:", "\npageNumber:")
       .replaceAll("note:", "\nnote:")
       .replaceAll("selected_text:", "\nselected_text:");
+}
+
+/// The read-aloud mark: a thin line in the margin beside the paragraph, and
+/// a dot on it at the word being spoken.
+class _TtsMarkPainter extends CustomPainter {
+  _TtsMarkPainter(this.mark, this.color);
+  final ({double top, double bottom, double left, double dot}) mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = mark.left - 12;
+    canvas.drawLine(
+        Offset(x, mark.top + 4),
+        Offset(x, mark.bottom - 4),
+        Paint()
+          ..color = color.withValues(alpha: .55)
+          ..strokeWidth = 2);
+    canvas.drawCircle(Offset(x, mark.dot), 3.5, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_TtsMarkPainter old) =>
+      old.mark != mark || old.color != color;
 }

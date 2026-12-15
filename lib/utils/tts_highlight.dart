@@ -30,6 +30,9 @@ class TtsHighlight {
     String language, {
     String cssClass = 'tts_highlighted',
     String scrollAnchor = '<a class="scroll_to_tts"></a>',
+    int? word,
+    String wordClass = 'tts_word',
+    String wordAnchor = '<a class="tts_word_at"></a>',
   }) {
     final marker = '<a name="$sentence"></a>';
     final start = html.indexOf(marker);
@@ -50,6 +53,49 @@ class TtsHighlight {
     final languages = <String?>[];
     var anchored = false;
     var at = from;
+    // The words of the sentence, counted as [wordAt] counts them; a word
+    // cut by a tag, as a bold syllable, goes on into the next run.
+    var count = -1;
+    var inWord = false;
+    var counted = false;
+    var wordAnchored = false;
+    String mark(String run) {
+      final b = StringBuffer();
+      var i = 0;
+      for (final m in _piece.allMatches(run)) {
+        if (m.start > 0 && m.start > i) inWord = false;
+        if (m.start > i) b.write(run.substring(i, m.start));
+        final piece = m.group(0)!;
+        if (piece.startsWith('&')) {
+          // An entity, as &nbsp;: a space between words, never a letter.
+          b.write(piece);
+          inWord = false;
+          i = m.end;
+          continue;
+        }
+        if (!inWord) counted = false;
+        inWord = true;
+        if (!counted && _letter.hasMatch(piece)) {
+          counted = true;
+          count++;
+        }
+        if (counted && count == word) {
+          if (!wordAnchored) {
+            b.write(wordAnchor);
+            wordAnchored = true;
+          }
+          b.write('<span class="$wordClass">$piece</span>');
+        } else {
+          b.write(piece);
+        }
+        i = m.end;
+      }
+      if (i < run.length) {
+        b.write(run.substring(i));
+        inWord = false;
+      }
+      return b.toString();
+    }
     void text(String run) {
       final inside = languages.lastWhere((l) => l != null, orElse: () => null);
       final speaking = inside ?? 'pali';
@@ -65,7 +111,7 @@ class TtsHighlight {
         out.write(scrollAnchor);
         anchored = true;
       }
-      out.write('<span class="$cssClass">$run</span>');
+      out.write('<span class="$cssClass">${word == null ? run : mark(run)}</span>');
     }
 
     final body = html.substring(from, end);
@@ -109,6 +155,22 @@ class TtsHighlight {
       at = tag.end;
     }
     return current ?? firstSentence(html);
+  }
+
+  static final _piece = RegExp(r'[^\s&]+|&[^;\s]*;');
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+  static final _word = RegExp(r'\S+');
+
+  /// Which word of [text] begins at or contains [start]: the words with a
+  /// letter in them counted from 0, so a paragraph number or a lone
+  /// punctuation mark, left out of what is spoken, does not shift it.
+  static int wordAt(String text, int start) {
+    var n = -1;
+    for (final m in _word.allMatches(text)) {
+      if (m.start > start) break;
+      if (_letter.hasMatch(m.group(0)!)) n++;
+    }
+    return n < 0 ? 0 : n;
   }
 
   static int _count(String text, String word) => word.allMatches(text).length;
