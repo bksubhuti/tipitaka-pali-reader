@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tipitaka_pali/services/prefs.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/ui/widgets/colored_text.dart';
 import 'package:tipitaka_pali/utils/font_utils.dart';
 
@@ -42,18 +44,24 @@ class CategoryItem implements ListItem {
   @override
   Widget build(BuildContext context) {
     final script = context.read<ScriptLanguageProvider>().currentScript;
+    // On one line, made smaller where it would not fit: a narrow panel
+    // broke "saṃyuttanikāya" in the middle of the word.
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: ColoredText(
-          PaliScript.getScriptOf(
-              script: script, romanText: libraryName(category.name, script)),
-          style: TextStyle(
-              fontSize: _librarySize,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).primaryColor,
-              fontFamily: FontUtils.libraryFont(
-                  script:
-                      context.read<ScriptLanguageProvider>().currentScript)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: ColoredText(
+            PaliScript.getScriptOf(
+                script: script, romanText: libraryName(category.name, script)),
+            style: TextStyle(
+                fontSize: _librarySize,
+                fontWeight: FontWeight.w600,
+                color: Look.heading(dark: Prefs.darkThemeOn),
+                fontFamily: FontUtils.libraryFont(
+                    script:
+                        context.read<ScriptLanguageProvider>().currentScript)),
+          ),
         ));
   }
 }

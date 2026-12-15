@@ -110,10 +110,22 @@ class _PaliSearchFieldState extends State<PaliSearchField> {
         },
         decoration: InputDecoration(
             border: OutlineInputBorder(
-              borderRadius: widget.borderRadius ?? BorderRadius.circular(32),
-              borderSide: const BorderSide(width: 1),
+              borderRadius: widget.borderRadius ?? BorderRadius.circular(10),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
             ),
-            prefixIcon: const Icon(Icons.search, color: Colors.grey),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: widget.borderRadius ?? BorderRadius.circular(10),
+              borderSide: BorderSide(color: Theme.of(context).dividerColor),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: widget.borderRadius ?? BorderRadius.circular(10),
+              borderSide: BorderSide(
+                  color: Theme.of(context).textButtonTheme.style?.foregroundColor
+                          ?.resolve({}) ??
+                      Theme.of(context).colorScheme.primary,
+                  width: 1.5),
+            ),
+            prefixIcon: const Icon(Icons.search),
             // clear button
             suffixIcon: ValueListenableBuilder(
                 valueListenable: inputText,
@@ -127,7 +139,6 @@ class _PaliSearchFieldState extends State<PaliSearchField> {
                           },
                         );
                 }),
-            hintStyle: const TextStyle(color: Colors.grey),
             hintText: widget.hint,
             contentPadding: const EdgeInsets.symmetric(horizontal: 8.0)),
       ),

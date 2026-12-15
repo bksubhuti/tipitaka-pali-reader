@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:provider/provider.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/services/database/database_helper.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:tipitaka_pali/services/provider/theme_change_notifier.dart';
@@ -210,9 +211,10 @@ class DictionaryContentView extends StatelessWidget {
                                       },
                                       child: Text(
                                         linkText,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           decoration: TextDecoration.underline,
-                                          color: Colors.blue,
+                                          color: Look.heading(
+                                              dark: Prefs.darkThemeOn),
                                           fontSize: 10, // Set font size to 10pt
                                         ),
                                       ),
@@ -223,11 +225,10 @@ class DictionaryContentView extends StatelessWidget {
                               },
                               textStyle: TextStyle(
                                   fontSize: Prefs.dictionaryFontSize.toDouble(),
-                                  color: context
+                                  color: Look.ink(
+                                      dark: context
                                           .watch<ThemeChangeNotifier>()
-                                          .isDarkMode
-                                      ? Colors.white
-                                      : Colors.black,
+                                          .isDarkMode),
                                   inherit: true),
                             ),
                           ),

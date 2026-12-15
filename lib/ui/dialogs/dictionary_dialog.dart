@@ -28,7 +28,10 @@ class DictionaryDialog extends StatelessWidget {
         ..onLoad(),
       child: Consumer<DictionaryController>(
         builder: (context, dc, __) {
+          // The panels' paper, a shade from the page, as the redesign's
+          // dictionary margin.
           return Material(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: Column(
               // mainAxisSize: MainAxisSize.min,
               children: [

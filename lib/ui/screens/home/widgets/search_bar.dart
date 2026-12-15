@@ -89,13 +89,7 @@ class _TprSearchBarState extends State<TprSearchBar> {
           widget.onTextChanged(text);
         },
         decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(32),
-              borderSide: const BorderSide(
-                width: 1,
-              ),
-            ),
-            prefixIcon: const Icon(Icons.search, color: Colors.grey),
+            prefixIcon: const Icon(Icons.search),
             // clear button
             suffixIcon: widget.controller.text.isEmpty
                 ? const SizedBox(width: 0, height: 0)
@@ -105,7 +99,6 @@ class _TprSearchBarState extends State<TprSearchBar> {
                       widget.onTextChanged('');
                     },
                   ),
-            hintStyle: const TextStyle(color: Colors.grey),
             hintText: widget.hint,
             contentPadding: const EdgeInsets.symmetric(horizontal: 8.0)),
       ),
@@ -121,7 +114,7 @@ class ClearButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onTap,
-      icon: const Icon(Icons.clear, color: Colors.grey),
+      icon: const Icon(Icons.clear),
     );
   }
 }

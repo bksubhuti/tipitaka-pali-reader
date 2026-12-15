@@ -338,6 +338,19 @@ class ThemeChangeNotifier extends ChangeNotifier {
         selectedTileColor: raised,
         iconColor: muted,
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+          style: ButtonStyle(
+        backgroundColor: on(raised, Colors.transparent),
+        foregroundColor: on(title, muted),
+        iconColor: on(title, muted),
+        side: WidgetStatePropertyAll(BorderSide(color: rule)),
+      )),
+      // The band's colour with gold, as the read-aloud pill.
+      floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
+        backgroundColor: Look.bar(dark: dark),
+        foregroundColor: Look.barAccent(),
+        hoverColor: Colors.white.withValues(alpha: 0.10),
+      ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: note,
         selectedColor: raised,

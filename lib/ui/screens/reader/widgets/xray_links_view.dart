@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:provider/provider.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:tipitaka_pali/business_logic/models/book.dart';
 import 'package:tipitaka_pali/business_logic/models/xray_link.dart';
@@ -78,19 +79,19 @@ class _XrayLinksViewState extends State<XrayLinksView> {
     // the dark theme's pale colours were lost on it, so the links and the
     // panel take light-page colours there.
     if (!Prefs.darkThemeOn || Prefs.pageIsDark) return _content(context);
-    const ink = Colors.black87;
+    final ink = Look.ink(dark: false);
     return Theme(
       data: theme.copyWith(
         colorScheme: ColorScheme.fromSeed(
             seedColor: theme.colorScheme.primary,
             brightness: Brightness.light),
         textTheme: theme.textTheme.apply(bodyColor: ink, displayColor: ink),
-        hintColor: Colors.black54,
-        dividerColor: Colors.black26,
+        hintColor: Look.muted(dark: false),
+        dividerColor: Look.rule(dark: false),
         iconTheme: theme.iconTheme.copyWith(color: ink),
       ),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: ink),
+        style: TextStyle(color: ink),
         child: Builder(builder: _content),
       ),
     );

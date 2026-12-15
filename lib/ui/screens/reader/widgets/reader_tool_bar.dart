@@ -676,15 +676,12 @@ class LowerRow extends StatelessWidget {
       overlayOpacity: 0.5,
       tooltip: 'Linked Books',
       heroTag: 'speed-dial-hero-tag',
-      // The band's colour with a gold mark, as the read-aloud pill.
-      backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
-      foregroundColor: Look.barAccent(),
-      activeBackgroundColor: Look.bar(dark: Prefs.darkThemeOn),
-      activeForegroundColor: Look.barAccent(),
-      // A gold ring inside the dark disc, as a tool that is on.
-      shape: CircleBorder(
-          side: BorderSide(
-              color: Look.barAccent(), strokeAlign: BorderSide.strokeAlignInside)),
+      // A plain tool on the bar, as the others beside it: it had a white
+      // disc of its own.
+      backgroundColor: Theme.of(context).canvasColor,
+      foregroundColor: IconTheme.of(context).color,
+      activeBackgroundColor: Theme.of(context).canvasColor,
+      activeForegroundColor: IconTheme.of(context).color,
       //elevation: 8.0,
       //shape: const CircleBorder(),
       children: [
@@ -727,20 +724,14 @@ class _XrayButton extends StatelessWidget {
     }
     final theme = context.watch<ThemeChangeNotifier>();
     final on = theme.xray;
-    // On: the dark disc with a gold ring and a gold mark, as the
-    // read-aloud pill and the linked-books button.
     return IconButton(
       onPressed: () => theme.onChangeXray(!on),
       isSelected: on,
-      style: on
-          ? IconButton.styleFrom(
-              backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
-              hoverColor: Colors.white.withValues(alpha: 0.10),
-              shape: CircleBorder(side: BorderSide(color: Look.barAccent())))
-          : null,
       icon: XrayIcon(
           screen: on,
-          color: on ? Look.barAccent() : IconTheme.of(context).color),
+          color: on
+              ? Look.heading(dark: Prefs.darkThemeOn)
+              : IconTheme.of(context).color),
       tooltip: AppLocalizations.of(context)!.xray,
     );
   }

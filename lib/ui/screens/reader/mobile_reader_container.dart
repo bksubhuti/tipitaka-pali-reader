@@ -453,7 +453,8 @@ class _NavigationPanelState extends State<_NavigationPanel> {
                   child: AnimatedOpacity(
                     opacity: open ? 1 : 0,
                     duration: _duration,
-                    child: const ColoredBox(color: Colors.black54),
+                    child: ColoredBox(
+                        color: Colors.black.withValues(alpha: 0.32)),
                   ),
                 ),
               ),

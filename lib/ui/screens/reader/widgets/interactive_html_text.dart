@@ -36,7 +36,7 @@ class InteractiveHtmlText extends StatelessWidget {
     final fontSize = context.watch<ReaderFontProvider>().fontSize;
     context.watch<ThemeChangeNotifier>();
     final isDark = Prefs.pageIsDark;
-    final fontColor = isDark ? Colors.white : Colors.black;
+    final fontColor = Look.ink(dark: isDark);
 
     return SelectionArea(
       child: GestureDetector(
