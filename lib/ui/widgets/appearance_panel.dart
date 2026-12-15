@@ -16,7 +16,8 @@ import '../screens/settings/view_settings_view.dart';
 /// rows, steps and page samples drawn as his are, on TPR's own settings:
 /// each change goes where Settings puts it. Opened from Aa on the control
 /// bar, just above it.
-Future<void> showAppearancePanel(BuildContext context, {Rect? anchor}) {
+Future<void> showAppearancePanel(BuildContext context,
+    {Rect? anchor, bool fromTop = false}) {
   return showDialog(
     context: context,
     barrierColor: Colors.transparent,
@@ -24,7 +25,14 @@ Future<void> showAppearancePanel(BuildContext context, {Rect? anchor}) {
       final media = MediaQuery.of(context);
       final compact = media.size.width < 600;
       const panel = SizedBox(width: 390, child: _AppearancePanel());
-      // On a phone at the bottom, within reach; else above the Aa.
+      // From Aa on the tab strip: under it at the right, as in the redesign.
+      if (fromTop && !compact) {
+        return const Padding(
+          padding: EdgeInsets.fromLTRB(12, 44, 12, 12),
+          child: Align(alignment: Alignment.topRight, child: panel),
+        );
+      }
+      // On a phone at the bottom, within reach; else above the anchor.
       if (compact || anchor == null) {
         return const Padding(
           padding: EdgeInsets.all(12),

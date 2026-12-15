@@ -1,5 +1,4 @@
 // import 'package:aligned_dialog/aligned_dialog.dart';
-import '../../../widgets/appearance_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
@@ -15,6 +14,7 @@ import 'package:tipitaka_pali/ui/screens/dictionary/controller/dictionary_contro
 import 'package:tipitaka_pali/ui/screens/home/openning_books_provider.dart';
 import 'package:tipitaka_pali/ui/screens/reader/widgets/mat_button.dart';
 import 'package:tipitaka_pali/ui/screens/reader/widgets/tts_controls.dart';
+import 'package:tipitaka_pali/ui/screens/settings/view_settings_view.dart';
 import 'package:tipitaka_pali/utils/pali_script_converter.dart';
 import 'package:tipitaka_pali/utils/platform_info.dart';
 
@@ -122,9 +122,26 @@ class LowerRow extends StatelessWidget {
                 icon: const Icon(Icons.add_circle_outline),
                 tooltip: AppLocalizations.of(context)!.increaseFontSize),
           ],
-          // Aa, as in the redesign: the Appearance panel, above the bar.
           // On phones too, now that the top bar holds the tabs.
-          const _AppearanceButton(),
+          IconButton(
+            icon: const Icon(Icons.text_format_outlined),
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  // Wrap in SingleChildScrollView so the ExpansionTile has room to expand
+                  child: const SingleChildScrollView(
+                    child: ViewSettingsView(
+                      isMobilePopup: true,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
           const _XrayButton(),
           IconButton(
               onPressed: () => _addBookmark(context),
@@ -716,32 +733,6 @@ class _XrayButton extends StatelessWidget {
               ? Look.heading(dark: Prefs.darkThemeOn)
               : IconTheme.of(context).color),
       tooltip: AppLocalizations.of(context)!.xray,
-    );
-  }
-}
-
-/// The redesign's Aa, set in the page's serif, opening Appearance just
-/// above the bar.
-class _AppearanceButton extends StatelessWidget {
-  const _AppearanceButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: 'Appearance',
-      onPressed: () {
-        final box = context.findRenderObject() as RenderBox?;
-        final anchor = box == null || !box.hasSize
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size;
-        showAppearancePanel(context, anchor: anchor);
-      },
-      icon: Text('Aa',
-          style: TextStyle(
-              fontFamily: 'Gentium Plus',
-              fontSize: 21,
-              height: 1,
-              color: IconTheme.of(context).color)),
     );
   }
 }
