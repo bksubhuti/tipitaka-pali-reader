@@ -141,6 +141,7 @@ const String homeVideoUrlPref = "homeVideoUrl";
 const String homeVideoTitlePref = "homeVideoTitle";
 const String homeVideoDismissedPref = "homeVideoDismissed";
 const String homeVideosPref = "homeVideos";
+const String pageMarginPref = "pageMargin";
 const String hideAiSearchNagPref = "hideAiSearchNag";
 const String aiTermsOfServicePref = "aiTermsOfService";
 const String quoteListPref = "quoteList";
@@ -920,6 +921,19 @@ class Prefs {
       instance.getString(homeVideoTitlePref) ?? '';
   static set homeVideoTitle(String value) =>
       instance.setString(homeVideoTitlePref, value);
+
+  /// The space at each side of the text on the page, in pixels, as set
+  /// with the margins button beside the tabs. Listened to, so the open
+  /// pages follow it at once. At least [minPageMargin], which leaves room
+  /// for the read-aloud mark in the margin.
+  static const double minPageMargin = 18;
+  static const double maxPageMargin = 120;
+  static ValueNotifier<double>? _pageMargin;
+  static ValueNotifier<double> get pageMargin => _pageMargin ??= ValueNotifier(
+      (instance.getDouble(pageMarginPref) ?? minPageMargin)
+          .clamp(minPageMargin, maxPageMargin))
+    ..addListener(() =>
+        instance.setDouble(pageMarginPref, _pageMargin!.value));
 
   /// Every video in messages.json (general.videos), as a JSON list of
   /// {url, title}, newest first; empty until read. See UpdateCheck.videos.

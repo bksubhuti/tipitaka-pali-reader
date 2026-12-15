@@ -393,7 +393,9 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     final readerViewController =
         Provider.of<ReaderViewController>(context, listen: false);
 
-    return ValueListenableBuilder<TtsPosition?>(
+    return ValueListenableBuilder<double>(
+      valueListenable: Prefs.pageMargin,
+      builder: (context, _, __) => ValueListenableBuilder<TtsPosition?>(
       valueListenable: context.read<TtsService>().position,
       builder: (context, position, child) {
         // Only the block holding the sentence being read marks it.
@@ -422,6 +424,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
               readerViewController, spoken, word),
         );
       },
+    ),
     );
   }
 
@@ -454,7 +457,10 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
             fontSize,
             rows != null,
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              // The reader's margins, and room in them for the read-aloud
+              // mark.
+              padding: EdgeInsets.symmetric(
+                  horizontal: Prefs.pageMargin.value, vertical: 8),
               child: Container(
                 color: Colors.transparent,
                 child: GestureDetector(
