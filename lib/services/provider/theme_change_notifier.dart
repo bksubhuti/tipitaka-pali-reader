@@ -217,11 +217,15 @@ class ThemeChangeNotifier extends ChangeNotifier {
   /// The look's paper surfaces and dark bars, in the theme's colours, over
   /// the theme FlexColorScheme makes from them.
   ThemeData _look(ThemeData base, {required bool dark}) {
-    final page = Look.page(dark: dark);
-    final side = Look.side(dark: dark);
-    final raised = Look.raised(dark: dark);
+    // On the parchment page the panels are parchment too, as in the
+    // redesign's middle mode.
+    final parchment = !dark && Look.parchmentOn;
+    final page = parchment ? Look.parchment() : Look.page(dark: dark);
+    final side = parchment ? Look.parchmentSide() : Look.side(dark: dark);
+    final raised =
+        parchment ? Look.parchmentRaised() : Look.raised(dark: dark);
     final ink = Look.ink(dark: dark);
-    final rule = Look.rule(dark: dark);
+    final rule = parchment ? Look.parchmentRule() : Look.rule(dark: dark);
     final title = Look.heading(dark: dark);
     return base.copyWith(
       scaffoldBackgroundColor: page,

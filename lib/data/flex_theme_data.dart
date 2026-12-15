@@ -231,6 +231,11 @@ abstract final class Lacquer {
   static const nightHeading = Color(0xFFFFCC87);
   static const rule = Color(0xFFDED2BD);
   static const nightRule = Color(0xFF5E503F);
+  // Parchment, the redesign's middle mode.
+  static const parchment = Color(0xFFF5EBD6);
+  static const parchmentLibrary = Color(0xFFEFE2C8);
+  static const parchmentRaised = Color(0xFFE6D0A8);
+  static const parchmentRule = Color(0xFFCDB996);
 }
 
 /// The look of the app and the page, after the reader redesign by Iuliu
@@ -276,6 +281,29 @@ abstract final class Look {
         ? _tint(_primary(true), 0.05, const Color(0xFF161514))
         : _tint(_primary(false), 0.025, const Color(0xFFFFFDF8));
   }
+
+  /// The medium page without a paper: the redesign's parchment, and the
+  /// panels with it when it is the page chosen.
+  static bool get parchmentOn =>
+      Prefs.selectedPageTheme == PageTheme.medium &&
+      Prefs.pagePaper == 0 &&
+      !Prefs.darkThemeOn;
+
+  static Color parchment() => lacquer
+      ? Lacquer.parchment
+      : _tint(_primary(false), 0.04, Lacquer.parchment);
+
+  static Color parchmentSide() => lacquer
+      ? Lacquer.parchmentLibrary
+      : _tint(_primary(false), 0.05, Lacquer.parchmentLibrary);
+
+  static Color parchmentRaised() => lacquer
+      ? Lacquer.parchmentRaised
+      : _tint(_primary(false), 0.10, Lacquer.parchmentRaised);
+
+  static Color parchmentRule() => lacquer
+      ? Lacquer.parchmentRule
+      : _tint(_primary(false), 0.10, Lacquer.parchmentRule);
 
   /// Panels beside the page: library, dictionary, settings.
   static Color side({required bool dark}) {

@@ -356,7 +356,7 @@ class ReaderView extends StatelessWidget implements Searchable {
     final mediumTheme = themeNotifier.themeData.colorScheme.surfaceVariant;
     final backgroundColor = switch (Prefs.selectedPageTheme) {
       PageTheme.light => Look.page(dark: false),
-      PageTheme.medium => pagePapers[Prefs.pagePaper].color ?? mediumTheme,
+      PageTheme.medium => pagePapers[Prefs.pagePaper].color ?? Look.parchment(),
       PageTheme.dark =>
           Prefs.paper?.color ?? Look.page(dark: true),
     };

@@ -990,8 +990,7 @@ class Prefs {
       case PageTheme.light:
         return Look.page(dark: false);
       case PageTheme.medium:
-        return pagePapers[pagePaper].color ??
-            Theme.of(context).colorScheme.surfaceContainer;
+        return pagePapers[pagePaper].color ?? Look.parchment();
       case PageTheme.dark:
         return paper?.color ?? Look.page(dark: true);
     }
