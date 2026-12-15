@@ -19,7 +19,10 @@ import 'openning_books_provider.dart';
 /// A book opens in a tab; a nikāya or a work in several volumes opens out
 /// into its books.
 class TipitakaPage extends StatefulWidget {
-  const TipitakaPage({super.key});
+  /// Called as a book is opened from the page, so the New tab holding it
+  /// can give way to the book.
+  final VoidCallback? onOpened;
+  const TipitakaPage({super.key, this.onOpened});
 
   @override
   State<TipitakaPage> createState() => _TipitakaPageState();
@@ -126,13 +129,13 @@ class _TipitakaPageState extends State<TipitakaPage> {
     ];
   }
 
-  Future<void> _openBook(Book book, {int? page}) async {
+  Future<void> _openBook(Book book, {int? page, String? highlight}) async {
     final firstPage = page ??
         await BookDatabaseRepository(DatabaseHelper()).getFirstPage(book.id);
     if (!mounted) return;
-    context
-        .read<OpenningBooksProvider>()
-        .add(book: book, currentPage: firstPage);
+    widget.onOpened?.call();
+    context.read<OpenningBooksProvider>().add(
+        book: book, currentPage: firstPage, textToHighlight: highlight);
     if (Mobile.isPhone(context)) MobileReaderContainer.show(context);
   }
 
@@ -145,15 +148,17 @@ class _TipitakaPageState extends State<TipitakaPage> {
     final db = await DatabaseHelper().database;
     final pools = [
       // The suttas of the five nikāyas' Pāḷi.
-      "SELECT s.book_id AS book_id, b.name AS book_name, s.page_number AS page "
+      "SELECT s.book_id AS book_id, b.name AS book_name, s.page_number AS page, s.name AS name "
           "FROM suttas s JOIN books b ON b.id = s.book_id "
           "WHERE s.book_id LIKE 'mula\\_%' ESCAPE '\\'",
       // The Dhammapada commentary's stories (…vatthu).
-      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page "
+      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page, "
+          "t.name AS name "
           "FROM tocs t JOIN books b ON b.id = t.book_id "
           "WHERE t.book_id LIKE 'attha_ku_02_%' AND t.name LIKE '%vatthu'",
       // The Jātaka commentary's stories (…jātakavaṇṇanā).
-      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page "
+      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page, "
+          "t.name AS name "
           "FROM tocs t JOIN books b ON b.id = t.book_id "
           "WHERE t.book_id LIKE 'attha_ku_zat_%' "
           "AND t.name LIKE '%jātakavaṇṇanā'",
@@ -166,7 +171,10 @@ class _TipitakaPageState extends State<TipitakaPage> {
           Book(
               id: row['book_id'] as String,
               name: row['book_name'] as String? ?? ''),
-          page: row['page'] as int?);
+          page: row['page'] as int?,
+          // Its title, found and marked on the page: the page may begin
+          // with the end of the one before.
+          highlight: row['name'] as String?);
       return;
     }
   }

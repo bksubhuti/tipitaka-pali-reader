@@ -94,7 +94,8 @@ class _ReaderContainerState extends State<ReaderContainer> {
           child: Center(
             child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1400),
-                child: const TipitakaPage()),
+                child: TipitakaPage(
+                    onOpened: () => setState(() => _picker = _onPicker = false))),
           ),
         ),
       );
