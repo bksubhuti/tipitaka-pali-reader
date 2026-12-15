@@ -352,7 +352,7 @@ class _BookTabStripState extends State<_BookTabStrip> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontFamily: fontName,
-                                    fontSize: 14,
+                                    fontSize: 15.5,
                                     color: color,
                                     fontWeight: selected
                                         ? FontWeight.w600
