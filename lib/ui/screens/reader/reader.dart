@@ -147,8 +147,8 @@ class ReaderView extends StatelessWidget implements Searchable {
                   barContent: const ReaderToolbar(),
                   size: barSize,
                   clicker: SlidableClicker(controller: _sc),
-                  frontColor: Colors.white,
-                  backgroundColor: Colors.blue.withOpacity(0.3),
+                  frontColor: Look.barAccent(),
+                  backgroundColor: Theme.of(context).canvasColor,
                   clickerSize: 32,
                   clickerPosition: 0.98,
                   child: PinchFontSize(
@@ -406,7 +406,7 @@ class ReaderView extends StatelessWidget implements Searchable {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.5),
+                          color: Theme.of(context).dividerColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -970,13 +970,15 @@ class _SlidableClickerState extends State<SlidableClicker> {
           topRight: Radius.circular(16),
         ),
         child: Material(
+            type: MaterialType.transparency,
             child: InkWell(
           onTap: toggle,
           child: Ink(
             width: 42,
             height: 30,
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.5),
+              // The dark band of the tabs above, as a small tab of its own.
+              color: Look.strip(dark: Prefs.darkThemeOn),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(16),
                 topRight: Radius.circular(16),
@@ -986,7 +988,7 @@ class _SlidableClickerState extends State<SlidableClicker> {
               Prefs.controlBarShow
                   ? Icons.keyboard_arrow_down
                   : Icons.keyboard_arrow_up,
-              color: Colors.white,
+              color: Look.barAccent(),
             ),
           ),
         )));

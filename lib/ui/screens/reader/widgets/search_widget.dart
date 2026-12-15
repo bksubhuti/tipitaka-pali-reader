@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:tipitaka_pali/utils/pali_script.dart';
 
-import '../../../../services/provider/theme_change_notifier.dart';
 import '../../../../utils/pali_script_converter.dart';
 import '../../../../utils/pali_tools.dart';
 import '../../../../utils/script_detector.dart';
@@ -107,9 +106,7 @@ class _SearchWidgetState extends State<SearchWidget> {
   @override
   Widget build(BuildContext context) {
     final rvc = context.read<ReaderViewController>();
-    final baseColor = context.read<ThemeChangeNotifier>().isDarkMode
-        ? Colors.white
-        : Colors.black;
+    final baseColor = Theme.of(context).colorScheme.onSurface;
     final textColor = _controller.value.text.length > 2
         ? baseColor
         : baseColor.withAlpha(100);
@@ -119,8 +116,9 @@ class _SearchWidgetState extends State<SearchWidget> {
         bool haveRoom = boxConstraints.maxWidth > 600;
         // debugPrint('width: ${boxConstraints.maxWidth}');
         return Container(
-          decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.grey))),
+          decoration: BoxDecoration(
+              border: Border(
+                  bottom: BorderSide(color: Theme.of(context).dividerColor))),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -194,7 +192,6 @@ class _SearchWidgetState extends State<SearchWidget> {
                         thickness: 1,
                         indent: 0,
                         endIndent: 0,
-                        color: Colors.grey,
                       ),
                       // adding blank space to prohibit textfield from expanding to hight
                       if (boxConstraints.maxWidth > 800)

@@ -220,17 +220,158 @@ class ThemeChangeNotifier extends ChangeNotifier {
     // On the parchment page the panels are parchment too, as in the
     // redesign's middle mode.
     final parchment = !dark && Look.parchmentOn;
-    final page = parchment ? Look.parchment() : Look.page(dark: dark);
-    final side = parchment ? Look.parchmentSide() : Look.side(dark: dark);
-    final raised =
-        parchment ? Look.parchmentRaised() : Look.raised(dark: dark);
+    // A paper chosen for the medium page: every surface is that paper,
+    // a shade deeper the further it stands from the page, so nothing is
+    // left white beside it.
+    final paper = !dark && Prefs.selectedPageTheme == PageTheme.medium
+        ? Prefs.paper?.color
+        : null;
+    Color deeper(Color c, double amount) => Color.alphaBlend(
+        const Color(0xFF5A3518).withValues(alpha: amount), c);
+    final page = paper ??
+        (parchment ? Look.parchment() : Look.page(dark: dark));
+    final side = paper != null
+        ? deeper(paper, 0.04)
+        : parchment
+            ? Look.parchmentSide()
+            : Look.side(dark: dark);
+    final raised = paper != null
+        ? deeper(paper, 0.12)
+        : parchment
+            ? Look.parchmentRaised()
+            : Look.raised(dark: dark);
     final ink = Look.ink(dark: dark);
-    final rule = parchment ? Look.parchmentRule() : Look.rule(dark: dark);
+    final rule = paper != null
+        ? deeper(paper, 0.18)
+        : parchment
+            ? Look.parchmentRule()
+            : Look.rule(dark: dark);
     final title = Look.heading(dark: dark);
+    final note = paper != null ? deeper(paper, 0.07) : Look.note(dark: dark);
+    final muted = Look.muted(dark: dark);
+    // The redesign's corners: 8 on buttons, 10 on fields, 14 on
+    // popups, 18 on a sheet's top.
+    final popup = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: rule));
+    WidgetStateProperty<Color?> on(Color yes, Color no) =>
+        WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? yes : no);
     return base.copyWith(
       scaffoldBackgroundColor: page,
       canvasColor: page,
       dividerColor: rule,
+      hoverColor: note,
+      highlightColor: note,
+      splashColor: note,
+      focusColor: note,
+      iconTheme: base.iconTheme.copyWith(color: muted),
+      dividerTheme: base.dividerTheme.copyWith(color: rule),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: side,
+        modalBackgroundColor: side,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: rule,
+        modalBarrierColor: Colors.black.withValues(alpha: 0.28),
+        shape: RoundedRectangleBorder(
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(18)),
+            side: BorderSide(color: rule)),
+      ),
+      popupMenuTheme: base.popupMenuTheme.copyWith(
+        color: page,
+        surfaceTintColor: Colors.transparent,
+        shape: popup,
+        elevation: 6,
+      ),
+      menuTheme: MenuThemeData(
+          style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(page),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(popup),
+      )),
+      dropdownMenuTheme: base.dropdownMenuTheme.copyWith(
+          menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(page),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(popup),
+      )),
+      tooltipTheme: base.tooltipTheme.copyWith(
+        decoration: BoxDecoration(
+            color: ink, borderRadius: BorderRadius.circular(6)),
+        textStyle: TextStyle(color: page, fontSize: 13),
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        activeTrackColor: title,
+        inactiveTrackColor: rule,
+        thumbColor: title,
+        overlayColor: title.withValues(alpha: 0.12),
+        valueIndicatorColor: title,
+        valueIndicatorTextStyle: TextStyle(color: page),
+        activeTickMarkColor: Colors.transparent,
+        inactiveTickMarkColor: Colors.transparent,
+        trackHeight: 3,
+      ),
+      switchTheme: base.switchTheme.copyWith(
+        thumbColor: on(page, muted),
+        trackColor: on(title, note),
+        trackOutlineColor: on(title, rule),
+      ),
+      checkboxTheme: base.checkboxTheme
+          .copyWith(fillColor: on(title, Colors.transparent)),
+      radioTheme: base.radioTheme.copyWith(fillColor: on(title, muted)),
+      progressIndicatorTheme: base.progressIndicatorTheme
+          .copyWith(color: title, linearTrackColor: rule),
+      textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+              foregroundColor: title,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)))),
+      iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+              hoverColor: note,
+              highlightColor: note,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)))),
+      listTileTheme: base.listTileTheme.copyWith(
+        selectedColor: title,
+        selectedTileColor: raised,
+        iconColor: muted,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: note,
+        selectedColor: raised,
+        side: BorderSide(color: rule),
+      ),
+      tabBarTheme: base.tabBarTheme.copyWith(
+        labelColor: title,
+        unselectedLabelColor: muted,
+        indicatorColor: title,
+        dividerColor: rule,
+      ),
+      snackBarTheme: base.snackBarTheme.copyWith(
+        backgroundColor: ink,
+        contentTextStyle: TextStyle(color: page),
+        actionTextColor: Look.barAccent(),
+      ),
+      scrollbarTheme: base.scrollbarTheme.copyWith(
+          thumbColor: WidgetStatePropertyAll(rule)),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: note,
+        hintStyle: TextStyle(color: muted),
+        prefixIconColor: muted,
+        suffixIconColor: muted,
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: rule)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: rule)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: title, width: 1.5)),
+      ),
       colorScheme: base.colorScheme.copyWith(
         surface: page,
         onSurface: ink,
@@ -255,10 +396,18 @@ class ThemeChangeNotifier extends ChangeNotifier {
                 const TextStyle())
             .copyWith(color: title),
       ),
-      navigationRailTheme:
-          base.navigationRailTheme.copyWith(backgroundColor: side),
+      navigationRailTheme: base.navigationRailTheme.copyWith(
+        backgroundColor: side,
+        indicatorColor: raised,
+        selectedIconTheme: IconThemeData(color: title),
+        unselectedIconTheme: IconThemeData(color: muted),
+      ),
       drawerTheme: base.drawerTheme.copyWith(backgroundColor: side),
-      dialogTheme: base.dialogTheme.copyWith(backgroundColor: page),
+      dialogTheme: base.dialogTheme.copyWith(
+        backgroundColor: page,
+        surfaceTintColor: Colors.transparent,
+        shape: popup,
+      ),
       cardTheme: base.cardTheme.copyWith(
         color: side,
         surfaceTintColor: Colors.transparent,

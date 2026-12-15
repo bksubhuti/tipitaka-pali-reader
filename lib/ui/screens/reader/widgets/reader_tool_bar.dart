@@ -5,6 +5,7 @@ import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:provider/provider.dart';
 import 'package:streaming_shared_preferences/streaming_shared_preferences.dart';
 import 'package:tipitaka_pali/providers/font_provider.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:tipitaka_pali/services/provider/theme_change_notifier.dart';
 import 'package:tipitaka_pali/services/provider/shown_languages_provider.dart';
@@ -35,8 +36,10 @@ class ReaderToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     myLogger.i('building control bar');
-    return const Material(
-      child: SizedBox(
+    // The page's own colour, a rule above it, as the redesign's toolbar.
+    return Material(
+      shape: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      child: const SizedBox(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -492,10 +495,7 @@ class LowerRow extends StatelessWidget {
                       fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
-              Divider(
-                height: 1,
-                color: Colors.grey.withOpacity(0.5),
-              ),
+              const Divider(height: 1),
               isResultFromPreviusPage
                   ? Text(buffer.toString())
                   : const SizedBox.shrink(),
@@ -672,36 +672,39 @@ class LowerRow extends StatelessWidget {
       closeManually: false,
       renderOverlay: false,
       curve: Curves.bounceIn,
-      overlayColor: const Color.fromARGB(255, 231, 184, 184),
+      overlayColor: Theme.of(context).canvasColor,
       overlayOpacity: 0.5,
       tooltip: 'Linked Books',
       heroTag: 'speed-dial-hero-tag',
-      backgroundColor: Prefs.darkThemeOn
-          ? Colors.black
-          : Colors.white, // use system and theme colors
-      foregroundColor: Prefs.darkThemeOn
-          ? Colors.white
-          : Colors.black, // use system and theme colors
+      // The band's colour with a gold mark, as the read-aloud pill.
+      backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
+      foregroundColor: Look.barAccent(),
+      activeBackgroundColor: Look.bar(dark: Prefs.darkThemeOn),
+      activeForegroundColor: Look.barAccent(),
+      // A gold ring inside the dark disc, as a tool that is on.
+      shape: CircleBorder(
+          side: BorderSide(
+              color: Look.barAccent(), strokeAlign: BorderSide.strokeAlignInside)),
       //elevation: 8.0,
       //shape: const CircleBorder(),
       children: [
         SpeedDialChild(
-          child: const Text("Tika"),
-          backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+          child: Text("Tika", style: TextStyle(color: Look.barAccent())),
+          backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
 //          label: 'Tika',
           labelStyle: const TextStyle(fontSize: 18.0),
           onTap: () => _onTikaButtonClicked(context),
         ),
         SpeedDialChild(
-          child: const Text("Aṭṭh"),
-          backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+          child: Text("Aṭṭh", style: TextStyle(color: Look.barAccent())),
+          backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
 //          label: 'Aṭṭhakathā',
           labelStyle: const TextStyle(fontSize: 18.0),
           onTap: () => _onAtthaButtonClicked(context),
         ),
         SpeedDialChild(
-          child: const Text("Mula"),
-          backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+          child: Text("Mula", style: TextStyle(color: Look.barAccent())),
+          backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
 //          label: 'Mula',
           labelStyle: const TextStyle(fontSize: 18.0),
           onTap: () => _onMulaButtonClicked(context),
@@ -724,14 +727,20 @@ class _XrayButton extends StatelessWidget {
     }
     final theme = context.watch<ThemeChangeNotifier>();
     final on = theme.xray;
+    // On: the dark disc with a gold ring and a gold mark, as the
+    // read-aloud pill and the linked-books button.
     return IconButton(
       onPressed: () => theme.onChangeXray(!on),
       isSelected: on,
+      style: on
+          ? IconButton.styleFrom(
+              backgroundColor: Look.bar(dark: Prefs.darkThemeOn),
+              hoverColor: Colors.white.withValues(alpha: 0.10),
+              shape: CircleBorder(side: BorderSide(color: Look.barAccent())))
+          : null,
       icon: XrayIcon(
           screen: on,
-          color: on
-              ? Theme.of(context).colorScheme.primary
-              : IconTheme.of(context).color),
+          color: on ? Look.barAccent() : IconTheme.of(context).color),
       tooltip: AppLocalizations.of(context)!.xray,
     );
   }

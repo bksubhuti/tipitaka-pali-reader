@@ -17,7 +17,7 @@ class MATButton extends StatelessWidget {
     return Container(
       height: 28,
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

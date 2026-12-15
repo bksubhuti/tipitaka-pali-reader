@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:tipitaka_pali/services/language_installer.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:tipitaka_pali/services/provider/shown_languages_provider.dart';
 import 'package:tipitaka_pali/services/tts/tts_plan.dart';
@@ -91,11 +92,19 @@ class TtsControls extends StatelessWidget {
     );
     if (inBar) return buttons;
 
+    // A dark pill in the band's colour, with gold tools, as the
+    // redesign's floating player.
     return Material(
-      elevation: 3,
+      elevation: 4,
       shape: const StadiumBorder(),
-      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.92),
-      child: buttons,
+      color: Look.bar(dark: Prefs.darkThemeOn),
+      child: IconButtonTheme(
+          data: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                  foregroundColor: Look.barAccent(),
+                  hoverColor: Colors.white.withValues(alpha: 0.10))),
+          child: IconTheme.merge(
+              data: IconThemeData(color: Look.barAccent()), child: buttons)),
     );
   }
 

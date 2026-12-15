@@ -46,8 +46,9 @@ class _BookSliderState extends State<VerticalBookSlider> {
         data: SliderThemeData(
           trackHeight: 16,
           trackShape: const _EvenTrackShape(),
-          activeTrackColor: Colors.grey[100],
-          inactiveTrackColor: Colors.grey[100],
+          activeTrackColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          inactiveTrackColor: Theme.of(context).colorScheme.surfaceContainerLow,
+          thumbColor: Theme.of(context).sliderTheme.thumbColor,
           thumbShape: const RoundSliderThumbShape(
             enabledThumbRadius: 8,
             disabledThumbRadius: 8,

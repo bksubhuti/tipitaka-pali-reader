@@ -76,7 +76,7 @@ class _TocDialogState extends State<TocDialog> {
                   }),
             ),
           ]),
-          const Divider(color: Colors.grey),
+          const Divider(),
           PaliSearchField(
             autofocus: true,
             onTextChanged: (romanText) {

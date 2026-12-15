@@ -318,6 +318,30 @@ abstract final class Look {
       ? _tint(_primary(true), 0.10, const Color(0xFF2A2622))
       : _tint(_primary(false), 0.10, const Color(0xFFF7F2E8));
 
+  /// A light wash behind a field, a hovered row or a held button: the
+  /// redesign's note colour.
+  static Color note({required bool dark}) {
+    if (lacquer) {
+      if (dark) return const Color(0xFF2A241F);
+      return parchmentOn ? const Color(0xFFEBDDBF) : const Color(0xFFF6EFDD);
+    }
+    if (dark) return _tint(_primary(true), 0.10, const Color(0xFF2A241F));
+    return parchmentOn
+        ? _tint(_primary(false), 0.08, const Color(0xFFEBDDBF))
+        : _tint(_primary(false), 0.06, const Color(0xFFF6EFDD));
+  }
+
+  /// Quieter text and icons: labels, hints, tools at rest.
+  static Color muted({required bool dark}) {
+    if (lacquer) {
+      if (dark) return const Color(0xFFCDBEA8);
+      return parchmentOn ? const Color(0xFF594B39) : const Color(0xFF6F6351);
+    }
+    return dark
+        ? _tint(_primary(true), 0.08, const Color(0xFFCDBEA8))
+        : _tint(_primary(false), 0.10, const Color(0xFF6F6351));
+  }
+
   /// The text of the page.
   static Color ink({required bool dark}) {
     if (lacquer) return dark ? Lacquer.nightInk : Lacquer.ink;

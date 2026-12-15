@@ -76,8 +76,10 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
           children: [
             // Navigation Rail
             Container(
-              decoration: const BoxDecoration(
-                  border: Border(right: BorderSide(color: Colors.grey))),
+              decoration: BoxDecoration(
+                  border: Border(
+                      right: BorderSide(
+                          color: Theme.of(context).dividerColor))),
               child: const DeskTopNavigationBar(),
             ),
             // Navigation Pane
@@ -177,8 +179,9 @@ class _ResizeHandle extends StatelessWidget {
                     width: 3,
                     height: 3,
                     margin: const EdgeInsets.symmetric(vertical: 1.5),
-                    decoration: const BoxDecoration(
-                        color: Colors.grey, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: Theme.of(context).iconTheme.color,
+                        shape: BoxShape.circle),
                   ),
               ],
             ),
