@@ -927,10 +927,13 @@ class Prefs {
   /// pages follow it at once. At least [minPageMargin], which leaves room
   /// for the read-aloud mark in the margin.
   static const double minPageMargin = 18;
+  /// As wide as the redesign's, with the read-aloud mark well clear of the
+  /// text.
+  static const double defaultPageMargin = 34;
   static const double maxPageMargin = 120;
   static ValueNotifier<double>? _pageMargin;
   static ValueNotifier<double> get pageMargin => _pageMargin ??= ValueNotifier(
-      (instance.getDouble(pageMarginPref) ?? minPageMargin)
+      (instance.getDouble(pageMarginPref) ?? defaultPageMargin)
           .clamp(minPageMargin, maxPageMargin))
     ..addListener(() =>
         instance.setDouble(pageMarginPref, _pageMargin!.value));

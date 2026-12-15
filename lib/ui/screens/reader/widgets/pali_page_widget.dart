@@ -1515,7 +1515,7 @@ class _TtsMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = mark.left - 12;
+    final x = mark.left - 16;
     canvas.drawLine(
         Offset(x, mark.top + 4),
         Offset(x, mark.bottom - 4),
