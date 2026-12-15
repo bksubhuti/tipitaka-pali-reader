@@ -328,19 +328,16 @@ class _BookListPageState extends State<BookListPage> {
             (text.length > 5) ? '${text.substring(0, 5)}..' : text;
         return Tab(child: PaliTextView(truncatedText));
       }).toList(),
-      // On the dark band, as the reader's tabs: light labels, the chosen
-      // one in the panel's colour, opening onto the list under it.
+      // On the panel's paper: the chosen one in the theme's colour,
+      // underlined.
       labelColor: Look.heading(dark: Prefs.darkThemeOn),
-      unselectedLabelColor: Look.onBar().withValues(alpha: 0.78),
-      indicatorSize: TabBarIndicatorSize.tab,
-      dividerColor: Colors.transparent,
-      indicator: BoxDecoration(
-        color: Look.side(dark: Prefs.darkThemeOn),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(15),
-          topRight: Radius.circular(15),
-        ),
-        // shape: BoxShape()
+      unselectedLabelColor:
+          Look.ink(dark: Prefs.darkThemeOn).withValues(alpha: 0.7),
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: Look.rule(dark: Prefs.darkThemeOn),
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(
+            color: Look.heading(dark: Prefs.darkThemeOn), width: 2.5),
       ),
       splashBorderRadius: const BorderRadius.only(
         topLeft: Radius.circular(15),

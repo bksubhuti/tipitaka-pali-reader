@@ -66,9 +66,15 @@ class _ReaderContainerState extends State<ReaderContainer> {
   late final TabData _homeTab = TabData(
       text: '',
       closable: false,
-      leading: (context, status) => const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 2),
-            child: Icon(Icons.home_outlined, size: 20),
+      // Light on the band, in the theme's colour when chosen, as the tabs'
+      // names are.
+      leading: (context, status) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Icon(Icons.home_outlined,
+                size: 20,
+                color: status == TabStatus.selected
+                    ? Look.heading(dark: Prefs.pageIsDark)
+                    : Look.barAccent()),
           ));
   /// The + after the last tab, as in a browser: it opens the library, for
   /// a book to open in a tab of its own. Never selected.

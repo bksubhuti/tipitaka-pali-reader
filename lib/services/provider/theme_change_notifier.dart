@@ -222,7 +222,7 @@ class ThemeChangeNotifier extends ChangeNotifier {
     final raised = Look.raised(dark: dark);
     final ink = Look.ink(dark: dark);
     final rule = Look.rule(dark: dark);
-    final onBar = Look.onBar();
+    final title = Look.heading(dark: dark);
     return base.copyWith(
       scaffoldBackgroundColor: page,
       canvasColor: page,
@@ -237,16 +237,19 @@ class ThemeChangeNotifier extends ChangeNotifier {
         surfaceContainerHighest: raised,
         outlineVariant: rule,
       ),
+      // The panels' bars on the panel's paper, as in the redesign, where
+      // only the reader's tab strip is dark: their own controls, many in
+      // set colours, stay readable.
       appBarTheme: base.appBarTheme.copyWith(
-        backgroundColor: Look.bar(dark: dark),
-        foregroundColor: onBar,
+        backgroundColor: side,
+        foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
-        iconTheme: IconThemeData(color: onBar),
-        actionsIconTheme: IconThemeData(color: Look.barAccent()),
+        iconTheme: IconThemeData(color: ink),
+        actionsIconTheme: IconThemeData(color: title),
         titleTextStyle: (base.appBarTheme.titleTextStyle ??
                 base.textTheme.titleLarge ??
                 const TextStyle())
-            .copyWith(color: onBar),
+            .copyWith(color: title),
       ),
       navigationRailTheme:
           base.navigationRailTheme.copyWith(backgroundColor: side),
