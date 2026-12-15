@@ -327,6 +327,20 @@ class ThemeChangeNotifier extends ChangeNotifier {
               foregroundColor: title,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)))),
+      // The redesign's primary button: solid brown, paper text.
+      elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+              backgroundColor: title,
+              foregroundColor: page,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)))),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+              foregroundColor: title,
+              side: BorderSide(color: rule),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)))),
       iconButtonTheme: IconButtonThemeData(
           style: IconButton.styleFrom(
               hoverColor: note,

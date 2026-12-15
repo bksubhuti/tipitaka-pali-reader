@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 
 /// Numbered steps in a card, ticked off as they finish: green when done,
 /// blue while working, grey still to come, with a line joining them.
@@ -37,16 +38,20 @@ class StepProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final active = Look.heading(dark: dark);
+    // The redesign's success green.
+    final done = dark ? const Color(0xFF9CC4A0) : const Color(0xFF365E3D);
+    final rule = Theme.of(context).dividerColor;
+    final onMark = Look.page(dark: false);
     return Container(
       constraints: const BoxConstraints(maxWidth: 400),
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
-        ),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: rule),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -63,17 +68,16 @@ class StepProgress extends StatelessWidget {
           if (isFailed) {
             circleColor = Theme.of(context).colorScheme.error;
             circleChild =
-                const Icon(Icons.priority_high, size: 14, color: Colors.white);
+                Icon(Icons.priority_high, size: 14, color: onMark);
           } else if (isDone) {
-            circleColor = Colors.green;
-            circleChild =
-                const Icon(Icons.check, size: 14, color: Colors.white);
+            circleColor = done;
+            circleChild = Icon(Icons.check, size: 14, color: onMark);
           } else {
-            circleColor = isActive ? Colors.blue : Colors.grey.shade400;
+            circleColor = isActive ? active : rule;
             circleChild = Text(
               '${index + 1}',
-              style: const TextStyle(
-                  color: Colors.white,
+              style: TextStyle(
+                  color: isActive ? onMark : Look.muted(dark: dark),
                   fontWeight: FontWeight.bold,
                   fontSize: 12),
             );
@@ -100,7 +104,7 @@ class StepProgress extends StatelessWidget {
                       Expanded(
                         child: Container(
                           width: 2,
-                          color: isDone ? Colors.green : Colors.grey.shade300,
+                          color: isDone ? done : rule,
                           margin: const EdgeInsets.symmetric(vertical: 4),
                         ),
                       ),
@@ -121,7 +125,7 @@ class StepProgress extends StatelessWidget {
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                             color: isActive
-                                ? Colors.blue
+                                ? active
                                 : (isDone
                                     ? Theme.of(context)
                                         .textTheme
@@ -147,15 +151,15 @@ class StepProgress extends StatelessWidget {
                                 width: 12,
                                 height: 12,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.blue),
+                                    strokeWidth: 2, color: active),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   status ?? '',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: Colors.blue,
+                                    color: active,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -167,8 +171,8 @@ class StepProgress extends StatelessWidget {
                             const SizedBox(height: 6),
                             LinearProgressIndicator(
                               value: fraction,
-                              color: Colors.blue,
-                              backgroundColor: Colors.grey.shade300,
+                              color: active,
+                              backgroundColor: rule,
                             ),
                           ],
                         ],

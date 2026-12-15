@@ -14,7 +14,6 @@ import 'package:tipitaka_pali/services/prefs.dart';
 import 'package:tipitaka_pali/ui/screens/settings/download_service.dart';
 import 'package:tipitaka_pali/ui/dialogs/extension_prompt_dialog.dart';
 import 'package:tipitaka_pali/ui/screens/settings/download_view.dart';
-import 'package:tipitaka_pali/ui/widgets/colored_text.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../dialogs/reset_dialog.dart';
@@ -85,7 +84,14 @@ class _InitialSetupState extends State<InitialSetup> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ElevatedButton(
+        // Quiet, outlined: it is there for a setup that has stuck, not the
+        // first thing to press.
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              side: BorderSide(color: Theme.of(context).dividerColor),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8))),
           child: Text(AppLocalizations.of(context)!.resetData),
           onPressed: () {
             doResetDialog(context);
