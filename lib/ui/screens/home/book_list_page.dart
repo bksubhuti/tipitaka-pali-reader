@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tipitaka_pali/services/prefs.dart';
@@ -327,10 +328,14 @@ class _BookListPageState extends State<BookListPage> {
             (text.length > 5) ? '${text.substring(0, 5)}..' : text;
         return Tab(child: PaliTextView(truncatedText));
       }).toList(),
+      // On the dark band, as the reader's tabs: light labels, the chosen
+      // one in the panel's colour, opening onto the list under it.
+      labelColor: Look.heading(dark: Prefs.darkThemeOn),
+      unselectedLabelColor: Look.onBar().withValues(alpha: 0.78),
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: Colors.transparent,
       indicator: BoxDecoration(
-        color: theme.useMaterial3
-            ? theme.focusColor
-            : Colors.white.withOpacity(0.1),
+        color: Look.side(dark: Prefs.darkThemeOn),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(15),
           topRight: Radius.circular(15),
