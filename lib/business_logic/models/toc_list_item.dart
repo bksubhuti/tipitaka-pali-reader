@@ -43,7 +43,7 @@ class TocHeadingOne implements TocListItem {
           color: colorScheme.onSurface,
           fontSize: (Prefs.uiFontSize + 3) * tocScale,
           fontWeight: FontWeight.bold,
-          fontFamily: FontUtils.getfontName(script: script)),
+          fontFamily: FontUtils.libraryFont(script: script)),
       textStyleHighlight: TextStyle(color: colorScheme.primary),
     );
   }
@@ -74,7 +74,7 @@ class TocHeadingTwo implements TocListItem {
         textStyle: TextStyle(
             color: colorScheme.onSurface,
             fontSize: (Prefs.uiFontSize + 3) * tocScale,
-            fontFamily: FontUtils.getfontName(script: script)),
+            fontFamily: FontUtils.libraryFont(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
     );
@@ -107,10 +107,10 @@ class TocHeadingThree implements TocListItem {
         textStyle: TextStyle(
             color: colorScheme.onSurface,
             fontSize: (Prefs.uiFontSize + 3) * tocScale,
-            fontFamily: FontUtils.getfontName(script: script)),
+            fontFamily: FontUtils.libraryFont(script: script)),
         textStyleHighlight: TextStyle(
             color: colorScheme.primary,
-            fontFamily: FontUtils.getfontName(script: script)),
+            fontFamily: FontUtils.libraryFont(script: script)),
       ),
     );
   }
@@ -142,7 +142,7 @@ class TocHeadingFour implements TocListItem {
         textStyle: TextStyle(
             color: colorScheme.onSurface,
             fontSize: (Prefs.uiFontSize + 3) * tocScale,
-            fontFamily: FontUtils.getfontName(script: script)),
+            fontFamily: FontUtils.libraryFont(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
     );
@@ -175,7 +175,7 @@ class TocHeadingFive implements TocListItem {
         textStyle: TextStyle(
             color: colorScheme.onSurface,
             fontSize: (Prefs.uiFontSize + 3) * tocScale,
-            fontFamily: FontUtils.getfontName(script: script)),
+            fontFamily: FontUtils.libraryFont(script: script)),
         textStyleHighlight: TextStyle(color: colorScheme.primary),
       ),
     );

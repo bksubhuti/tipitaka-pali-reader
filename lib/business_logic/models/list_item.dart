@@ -51,7 +51,7 @@ class CategoryItem implements ListItem {
               fontSize: _librarySize,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).primaryColor,
-              fontFamily: FontUtils.getfontName(
+              fontFamily: FontUtils.libraryFont(
                   script:
                       context.read<ScriptLanguageProvider>().currentScript)),
         ));
@@ -90,7 +90,7 @@ class BookItem implements ListItem {
                   fontSize: _librarySize,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).primaryColor,
-                  fontFamily: FontUtils.getfontName(
+                  fontFamily: FontUtils.libraryFont(
                       script: context
                           .read<ScriptLanguageProvider>()
                           .currentScript))),

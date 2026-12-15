@@ -29,6 +29,8 @@ void main(List<String> args) async {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Gentium Plus'],
         await rootBundle.loadString('assets/fonts/GentiumPlus-OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Inter'],
+        await rootBundle.loadString('assets/fonts/Inter-OFL.txt'));
   });
 
   // Edge to edge on every Android, not only from 15, where it is forced:

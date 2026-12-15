@@ -6,6 +6,11 @@ class FontUtils {
 
   /// The font Pāḷi is drawn in, in [script]: the one chosen for that script
   /// in Settings › Theme, or else the one that comes with the app.
+  /// The library's font: Inter for Roman, as in the redesign (it has every
+  /// Pāḷi letter, as Open Sans has not); a script's own font otherwise.
+  static String? libraryFont({required Script script}) =>
+      script == Script.roman ? 'Inter' : getfontName(script: script);
+
   static String? getfontName({required Script script}) {
     if (script != Script.roman) {
       final chosen = Prefs.scriptFontName(script.name);
