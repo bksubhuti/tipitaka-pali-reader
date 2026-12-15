@@ -6,11 +6,31 @@ import 'package:tipitaka_pali/utils/font_utils.dart';
 import '../../services/prefs.dart';
 import '../../services/provider/script_language_provider.dart';
 import '../../utils/pali_script.dart';
+import '../../utils/pali_script_converter.dart';
 import 'book.dart';
 import 'category.dart';
 
 abstract class ListItem {
   Widget build(BuildContext context);
+}
+
+/// The library's text a sixth larger than the menus', as in the redesign.
+double get _librarySize => (Prefs.uiFontSize + 4) * 1.15;
+
+/// A name in the library as it is read: "suttantapiṭaka (dīghanikāya)" is
+/// "Dīghanikāya", Vinaya and Abhidhamma (whose names carry
+/// "khuddakanikāya") their piṭaka, and in Roman a capital to begin. Other
+/// scripts are left uncapitalized: they have no capitals.
+String libraryName(String name, Script script) {
+  var shown = name;
+  final inner = RegExp(r'^(\S+piṭaka)\s*\(([^)]+)\)\s*$').firstMatch(name);
+  if (inner != null) {
+    shown = inner[2] == 'khuddakanikāya' && !inner[1]!.startsWith('suttanta')
+        ? inner[1]!
+        : inner[2]!;
+  }
+  if (script != Script.roman || shown.isEmpty) return shown;
+  return shown[0].toUpperCase() + shown.substring(1);
 }
 
 /// A ListItem that contains data to display a heading.
@@ -21,17 +41,20 @@ class CategoryItem implements ListItem {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredText(
-      PaliScript.getScriptOf(
-          script: context.read<ScriptLanguageProvider>().currentScript,
-          romanText: category.name),
-      style: TextStyle(
-          fontSize: Prefs.uiFontSize + 4,
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).primaryColor,
-          fontFamily: FontUtils.getfontName(
-              script: context.read<ScriptLanguageProvider>().currentScript)),
-    );
+    final script = context.read<ScriptLanguageProvider>().currentScript;
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: ColoredText(
+          PaliScript.getScriptOf(
+              script: script, romanText: libraryName(category.name, script)),
+          style: TextStyle(
+              fontSize: _librarySize,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).primaryColor,
+              fontFamily: FontUtils.getfontName(
+                  script:
+                      context.read<ScriptLanguageProvider>().currentScript)),
+        ));
   }
 }
 
@@ -61,9 +84,10 @@ class BookItem implements ListItem {
           child: ColoredText(
               PaliScript.getScriptOf(
                   script: context.read<ScriptLanguageProvider>().currentScript,
-                  romanText: part ?? book.name),
+                  romanText: libraryName(part ?? book.name,
+                      context.read<ScriptLanguageProvider>().currentScript)),
               style: TextStyle(
-                  fontSize: Prefs.uiFontSize + 4,
+                  fontSize: _librarySize,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).primaryColor,
                   fontFamily: FontUtils.getfontName(
