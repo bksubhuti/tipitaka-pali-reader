@@ -596,7 +596,11 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       html,
       factoryBuilder: () => WidgetFactory(),
       textStyle: TextStyle(
-          fontSize: fontSize.toDouble(), inherit: true, fontFamily: fontName),
+          fontSize: fontSize.toDouble(),
+          inherit: true,
+          fontFamily: fontName,
+          // Open lines, as in the redesign's reader.
+          height: Look.lineHeight),
       customStylesBuilder: (element) {
         if (element.localName == 'a') {
           final isHighlight =
@@ -901,7 +905,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     // On a paper in the dark theme the page is light: the dark theme's
     // pale accent was lost on it, so the light theme's accent is used.
     final accent = Prefs.darkThemeOn && !Prefs.pageIsDark
-        ? myFlexSchemes[Prefs.themeIndex].light.primary
+        ? Look.scheme.light.primary
         : Theme.of(context).colorScheme.primary;
     final argb = accent.toARGB32();
     // On a dark page a faint tint of the accent is near black and the match
@@ -932,6 +936,20 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     if (paliTextColorInt == 0xFF000000 && Prefs.pageIsDark) {
       paliTextColorInt = 0xFFFFFFFF;
     }
+    // The look's warm ink, translations and italic headings in the theme's
+    // colour, over the default colours only: a colour the reader chose
+    // stays. On a paper the page is light, whatever the theme.
+    final darkPage = Prefs.pageIsDark;
+    if (Prefs.paliTextColor == defaultPaliTextColor) {
+      paliTextColorInt = Look.ink(dark: darkPage).toARGB32();
+    }
+    final translationColorInt =
+        Prefs.translationColor == defaultTranslationColor
+        ? Look.translation(dark: darkPage).toARGB32()
+        : Prefs.translationColor;
+    final headingCss =
+        ' font-weight: normal; font-style: italic; color: '
+        '${_toCssHex(Look.heading(dark: darkPage).toARGB32())};';
     String paliTextColorCss = _toCssHex(paliTextColorInt);
 
     // Detect Bilingual
@@ -956,7 +974,8 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     final String boldStyle = Prefs.isPaliBold ? "font-weight:bold; " : "";
 
     final translationStyle = showTranslation
-        ? "font-size: 0.9em; color: ${_toCssHex(Prefs.translationColor)};"
+        ? "font-size: 0.8em; color: ${_toCssHex(translationColorInt)};"
+            " font-style: italic;"
         : "display: none;";
 
     final paliStyle =
@@ -964,7 +983,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
 
     String baseStyle;
     if (isBilingual) {
-      String themeColor = (Prefs.pageIsDark) ? "white" : "black";
+      String themeColor = _toCssHex(Look.ink(dark: darkPage).toARGB32());
       baseStyle = "color: $themeColor;";
     } else {
       baseStyle = "${boldStyle}color: $paliTextColorCss;";
@@ -984,10 +1003,10 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       'bld': 'font-weight:bold; color: inherit;',
       't5': 'font-weight:bold; color: inherit;',
       't1': baseStyle,
-      't3': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;',
-      't2': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;',
+      't3': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;$headingCss',
+      't2': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;$headingCss',
       'th31':
-          'font-size: 1.7em; text-align:center; font-weight: bold; color: $paliTextColorCss;',
+          'font-size: 1.7em; text-align:center; font-weight: bold; color: $paliTextColorCss;$headingCss',
       'centered': 'text-align:center; $baseStyle',
       'paranum': 'font-weight: bold; $baseStyle',
       'indent': 'text-indent:1.3em; margin-left:2em; $baseStyle',
@@ -999,35 +1018,35 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       // 2 a vagga or sutta, then sections. 0 is a title line at the head of
       // a book ("Namo tassa…", the nikāya's name).
       'heading0':
-          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading1':
-          'font-size: 1.8em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.8em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading2':
-          'font-size: 1.55em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.55em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading3':
-          'font-size: 1.4em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.4em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading4':
-          'font-size: 1.25em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.25em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading5':
-          'font-size: 1.15em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.15em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading6':
-          'font-size: 1.1em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.1em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'heading7':
-          'font-size: 1.05em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.05em; text-align:center; font-weight: bold; $baseStyle$headingCss',
 
       // Headers
       'book':
-          'font-size: 1.9em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.9em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'chapter':
-          'font-size: 1.7em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.7em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'nikaya':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'title':
-          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'subhead':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
       'subsubhead':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle',
+          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
 
       // Verses
       'gatha1': 'margin-bottom: 0em; margin-left: 5em; $baseStyle',

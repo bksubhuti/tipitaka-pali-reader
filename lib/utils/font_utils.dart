@@ -54,8 +54,12 @@ class FontUtils {
 
   static String? defaultAppFontName(String locale) {
     return switch (locale) {
-      'en' =>
-        Prefs.romanFontName == 'System Font' ? null : Prefs.romanFontName,
+      // The menus in a sans-serif: the Pāḷi's Gentium Plus is a book face.
+      'en' => switch (Prefs.romanFontName) {
+          'System Font' => null,
+          'Gentium Plus' => 'Open Sans',
+          final name => name,
+        },
       //'en' => 'Langar',
       'my' => 'PyidaungSu',
       'si' => 'NotoSansSinhala',

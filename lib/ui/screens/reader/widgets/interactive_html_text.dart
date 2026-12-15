@@ -1,3 +1,4 @@
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
@@ -24,9 +25,10 @@ class InteractiveHtmlText extends StatelessWidget {
     final themeNotifier = context.watch<ThemeChangeNotifier>();
     final mediumTheme = themeNotifier.themeData.colorScheme.surfaceVariant;
     final backgroundColor = switch (Prefs.selectedPageTheme) {
-      PageTheme.light => Colors.white,
+      PageTheme.light => Look.page(dark: false),
       PageTheme.medium => pagePapers[Prefs.pagePaper].color ?? mediumTheme,
-      PageTheme.dark => Prefs.paper?.color ?? Colors.black,
+      PageTheme.dark =>
+          Prefs.paper?.color ?? Look.page(dark: true),
       _ => Colors.white,
     };
 

@@ -379,5 +379,6 @@
   "scrollUpDown": "ขึ้นลง",
   "scrollSideways": "ซ้ายขวา",
   "openBook": "เปิดหนังสือ",
-  "textSize": "ขนาดตัวอักษร"
+  "textSize": "ขนาดตัวอักษร",
+  "newTab": "แท็บใหม่"
 }

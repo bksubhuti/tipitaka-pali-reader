@@ -9,11 +9,14 @@ class ReaderFontProvider extends ChangeNotifier {
   late int _fontSize;
   int get fontSize => _fontSize;
   String? selectedFont =
-      Prefs.romanFontName.isNotEmpty ? Prefs.romanFontName : 'Open Sans';
+      Prefs.romanFontName.isNotEmpty
+          ? Prefs.romanFontName
+          : defaultRomanFontName;
 
   /// The Roman fonts that come with the app, and the platform's own.
   static const List<String> bundledFonts = [
     'Open Sans',
+    'Gentium Plus',
     'Noto Serif',
     'DejaVu Sans',
     'TPR Indic Roman',
@@ -68,7 +71,7 @@ class ReaderFontProvider extends ChangeNotifier {
   Future<void> chooseScriptFont(Script script, String? family,
       {List<String> files = const []}) async {
     if (script == Script.roman) {
-      return chooseFont(family ?? 'Open Sans', files: files);
+      return chooseFont(family ?? defaultRomanFontName, files: files);
     }
     if (family != null && files.isNotEmpty) {
       await SystemFonts.load(family, files);

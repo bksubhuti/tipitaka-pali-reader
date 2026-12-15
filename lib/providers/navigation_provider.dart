@@ -67,6 +67,15 @@ class NavigationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The library, opened if it was closed: the tab strip's + button, as a
+  /// browser's new tab, for a book to open in a tab of its own.
+  void openBookList() {
+    if (paneLocked.value) return;
+    currentNavigation = 0;
+    isNavigationPaneOpened = true;
+    notifyListeners();
+  }
+
   /// The library, as from the phone's Open Book button.
   void moveToBookList() {
     if (paneLocked.value) return;

@@ -162,6 +162,7 @@ flutter:
     - assets/inflectionTemplates.json
     - assets/data/quotes.json
     - assets/data/verses_to_know.json
+    - assets/fonts/GentiumPlus-OFL.txt
 
   fonts:
     - family: Pyidaungsu
@@ -204,6 +205,11 @@ flutter:
     - family: Noto Sans Brahmi
       fonts:
         - asset: assets/fonts/NotoSansBrahmi-Regular.ttf
+    - family: Gentium Plus
+      fonts:
+        - asset: assets/fonts/GentiumPlus-Regular.ttf
+        - asset: assets/fonts/GentiumPlus-Italic.ttf
+          style: italic
     - family: Open Sans
       fonts:
         - asset: assets/fonts/OpenSans-Bold.ttf

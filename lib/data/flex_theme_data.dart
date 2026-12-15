@@ -1,8 +1,10 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
+import 'package:tipitaka_pali/services/prefs.dart';
 
 class MyThemes {
   static const orange2Name = 'Orange 2';
+  static const lacquerName = 'Lacquer';
   static const FlexSchemeColor myScheme1Dark = FlexSchemeColor(
     primary: Color(0xFF9E7389),
     primaryContainer: Color(0xFF775C69),
@@ -186,4 +188,158 @@ final List<FlexSchemeData> myFlexSchemes = <FlexSchemeData>[
       secondary: Color.fromARGB(255, 72, 49, 69),
     ),
   ),
+  // Cream paper, lacquer-brown bars and gold, after the reader redesign
+  // by Iuliu Pop. Chosen, it also restyles the page: see [Lacquer].
+  const FlexSchemeData(
+    name: MyThemes.lacquerName,
+    description: 'Cream paper with lacquer brown and gold',
+    light: FlexSchemeColor(
+      primary: Color(0xFF8A4319),
+      primaryContainer: Color(0xFFF2E6D1),
+      secondary: Color(0xFFA66A23),
+      secondaryContainer: Color(0xFFF6EFDD),
+      tertiary: Color(0xFFEAC88E),
+      tertiaryContainer: Color(0xFFF6EFDD),
+      appBarColor: Color(0xFF82401D),
+    ),
+    dark: FlexSchemeColor(
+      primary: Color(0xFFFFCC87),
+      primaryContainer: Color(0xFF493725),
+      secondary: Color(0xFFEAC88E),
+      secondaryContainer: Color(0xFF2A241F),
+      tertiary: Color(0xFFE8CAB0),
+      tertiaryContainer: Color(0xFF2A241F),
+      appBarColor: Color(0xFF733517),
+    ),
+  ),
 ];
+
+/// Lacquer's own colours, from the redesign's design tokens.
+abstract final class Lacquer {
+  static const paper = Color(0xFFFFFDF6);
+  static const library = Color(0xFFFBFAF6);
+  static const night = Color(0xFF171512);
+  static const nightLibrary = Color(0xFF1F1B18);
+  static const bar = Color(0xFF82401D);
+  static const tabs = Color(0xFF733517);
+  static const gold = Color(0xFFEAC88E);
+  static const ink = Color(0xFF352A20);
+  static const nightInk = Color(0xFFFBF0DB);
+  static const translation = Color(0xFF75462D);
+  static const nightTranslation = Color(0xFFE8CAB0);
+  static const heading = Color(0xFF8A4319);
+  static const nightHeading = Color(0xFFFFCC87);
+  static const rule = Color(0xFFDED2BD);
+  static const nightRule = Color(0xFF5E503F);
+}
+
+/// The look of the app and the page, after the reader redesign by Iuliu
+/// Pop: a warm paper, ink, italic translations and headings and a dark
+/// band for the bars, all in the colours of the theme chosen. Lacquer, the
+/// theme made for it, has the redesign's own colours exactly.
+abstract final class Look {
+  /// The line height of the page.
+  static const lineHeight = 1.48;
+
+  /// The theme chosen, or the default one when the index saved is not in
+  /// this build's list (a theme added in a later build).
+  static FlexSchemeData get scheme {
+    final i = Prefs.themeIndex;
+    return myFlexSchemes[
+        i >= 0 && i < myFlexSchemes.length ? i : defaultThemeIndex];
+  }
+
+  static bool get lacquer => scheme.name == MyThemes.lacquerName;
+
+  static Color _primary(bool dark) =>
+      dark ? scheme.dark.primary : scheme.light.primary;
+  static Color _secondary(bool dark) =>
+      dark ? scheme.dark.secondary : scheme.light.secondary;
+
+  /// [c] with its lightness held between [min] and [max], and its
+  /// saturation at most [sat].
+  static Color _tone(Color c, double min, double max, {double sat = 1}) {
+    final hsl = HSLColor.fromColor(c);
+    return hsl
+        .withLightness(hsl.lightness.clamp(min, max))
+        .withSaturation(hsl.saturation.clamp(0, sat))
+        .toColor();
+  }
+
+  static Color _tint(Color c, double amount, Color over) =>
+      Color.alphaBlend(c.withValues(alpha: amount), over);
+
+  /// The page without a paper.
+  static Color page({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.night : Lacquer.paper;
+    return dark
+        ? _tint(_primary(true), 0.05, const Color(0xFF161514))
+        : _tint(_primary(false), 0.025, const Color(0xFFFFFDF8));
+  }
+
+  /// Panels beside the page: library, dictionary, settings.
+  static Color side({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.nightLibrary : Lacquer.library;
+    return dark
+        ? _tint(_primary(true), 0.07, const Color(0xFF1E1C1A))
+        : _tint(_primary(false), 0.04, const Color(0xFFFBFAF6));
+  }
+
+  /// A raised surface: a hovered row, a chosen one.
+  static Color raised({required bool dark}) => dark
+      ? _tint(_primary(true), 0.10, const Color(0xFF2A2622))
+      : _tint(_primary(false), 0.10, const Color(0xFFF7F2E8));
+
+  /// The text of the page.
+  static Color ink({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.nightInk : Lacquer.ink;
+    return dark
+        ? _tint(_primary(true), 0.06, const Color(0xFFF6F1E9))
+        : _tint(_primary(false), 0.12, const Color(0xFF2B2925));
+  }
+
+  static Color translation({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.nightTranslation : Lacquer.translation;
+    return dark
+        ? _tone(_primary(true), 0.76, 0.84, sat: 0.55)
+        : _tone(_primary(false), 0.24, 0.32, sat: 0.6);
+  }
+
+  static Color heading({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.nightHeading : Lacquer.heading;
+    return dark
+        ? _tone(_primary(true), 0.72, 0.80)
+        : _tone(_primary(false), 0.28, 0.36);
+  }
+
+  static Color rule({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.nightRule : Lacquer.rule;
+    return dark
+        ? _tint(_primary(true), 0.15, const Color(0xFF4A4642))
+        : _tint(_primary(false), 0.12, const Color(0xFFDDD8CF));
+  }
+
+  /// The app bar and the band behind the reader's tabs.
+  static Color bar({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.tabs : Lacquer.bar;
+    return _tone(_primary(false), 0.20, 0.30, sat: 0.7);
+  }
+
+  /// The tab strip: a shade darker than the bar; the page in the dark.
+  static Color strip({required bool dark}) {
+    if (lacquer) return dark ? Lacquer.night : Lacquer.tabs;
+    if (dark) return page(dark: true);
+    final hsl = HSLColor.fromColor(bar(dark: false));
+    return hsl.withLightness((hsl.lightness - 0.04).clamp(0, 1)).toColor();
+  }
+
+  /// Text and icons on the bar: the paper.
+  static Color onBar() => lacquer ? Lacquer.paper : const Color(0xFFFFFDF8);
+
+  /// The accent on the bar: Lacquer's gold, else a light tone of the
+  /// theme's second colour.
+  static Color barAccent() {
+    if (lacquer) return Lacquer.gold;
+    return _tone(_secondary(false), 0.76, 0.82, sat: 0.6);
+  }
+}

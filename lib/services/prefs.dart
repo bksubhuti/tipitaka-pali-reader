@@ -11,6 +11,7 @@ import 'package:tipitaka_pali/utils/simple_encryptor.dart';
 
 import '../data/constants.dart';
 import '../data/page_papers.dart';
+import '../data/flex_theme_data.dart';
 import 'package:tipitaka_pali/services/country_service.dart';
 import 'package:tipitaka_pali/utils/platform_info.dart';
 
@@ -197,7 +198,7 @@ const String defaltLastSyncDate = '197001010000';
 const bool defaultDisableVelthuis = false;
 const bool defaultPersitentSearchFilter = false;
 const bool defaultUseM3 = true;
-const String defaultRomanFontName = "Open Sans";
+const String defaultRomanFontName = "Gentium Plus";
 const String defaultOldPassword = '';
 const String defaultOldUsername = '';
 // Hidden on phones and tablets, where the text is scrolled by touch and the
@@ -981,12 +982,12 @@ class Prefs {
   static Color getChosenColor(BuildContext context) {
     switch (Prefs.selectedPageTheme) {
       case PageTheme.light:
-        return Colors.white;
+        return Look.page(dark: false);
       case PageTheme.medium:
         return pagePapers[pagePaper].color ??
             Theme.of(context).colorScheme.surfaceContainer;
       case PageTheme.dark:
-        return paper?.color ?? Colors.black;
+        return paper?.color ?? Look.page(dark: true);
     }
   }
 

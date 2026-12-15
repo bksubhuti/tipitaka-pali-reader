@@ -3,6 +3,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'dart:io';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show LicenseRegistry, LicenseEntryWithLineBreaks;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -22,6 +24,12 @@ final ValueNotifier<String?> deepLinkNotifier = ValueNotifier(null);
 void main(List<String> args) async {
   // Required for async calls in `main`
   WidgetsFlutterBinding.ensureInitialized();
+  // Gentium Plus, the default Pāḷi font, is under the SIL Open Font
+  // License, which asks for its text to go with it.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Gentium Plus'],
+        await rootBundle.loadString('assets/fonts/GentiumPlus-OFL.txt'));
+  });
 
   // Edge to edge on every Android, not only from 15, where it is forced:
   // the app already draws its bars transparent and keeps clear of them.

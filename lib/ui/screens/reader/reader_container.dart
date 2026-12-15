@@ -1,3 +1,6 @@
+import 'package:tipitaka_pali/ui/screens/home/tipitaka_page.dart';
+import 'package:tipitaka_pali/providers/navigation_provider.dart';
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import '../../widgets/update_button.dart';
 import '../../widgets/home_video_button.dart';
 import 'package:tipitaka_pali/ui/widgets/tpr_research_card.dart';
@@ -65,13 +68,46 @@ class _ReaderContainerState extends State<ReaderContainer> {
       closable: false,
       leading: (context, status) => const Padding(
             padding: EdgeInsets.symmetric(horizontal: 2),
-            child: Icon(Icons.home_outlined, size: 18),
+            child: Icon(Icons.home_outlined, size: 20),
           ));
+  /// The + after the last tab, as in a browser: it opens the library, for
+  /// a book to open in a tab of its own. Never selected.
+  late final TabData _newTab = TabData(
+      text: '',
+      closable: false,
+      leading: (context, status) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Tooltip(
+                message: AppLocalizations.of(context)!.openBook,
+                child: Icon(Icons.add, size: 22, color: Look.barAccent())),
+          ));
+  /// The New tab the + opens, before it: the Tipiṭaka in wide columns, for
+  /// a book to open. [_picker] while it is there, [_onPicker] while it is
+  /// the tab shown. A book opened from it takes its place.
+  bool _picker = false;
+  bool _onPicker = false;
+  late final TabData _pickerTab =
+      TabData(text: AppLocalizations.of(context)!.newTab, closable: true);
+
+  Widget _pickerView() => PaperBackground(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1400),
+                child: const TipitakaPage()),
+          ),
+        ),
+      );
+
   late final OpenningBooksProvider _openBooks =
       context.read<OpenningBooksProvider>();
 
   void _leaveHome() {
-    if (_home && mounted) setState(() => _home = false);
+    if (!mounted || !(_home || _onPicker)) return;
+    setState(() {
+      _home = false;
+      if (_onPicker) _picker = _onPicker = false;
+    });
   }
 
   @override
@@ -118,9 +154,10 @@ class _ReaderContainerState extends State<ReaderContainer> {
     // A book opened: it is shown, not the home screen.
     // With none open, the home tab is the only one, and selected.
     if (books.isEmpty) {
-      _home = true;
+      _home = !_onPicker;
     } else if (books.length > _bookCount) {
       _home = false;
+      if (_onPicker) _picker = _onPicker = false;
     }
     _bookCount = books.length;
 
@@ -330,6 +367,45 @@ class _ReaderContainerState extends State<ReaderContainer> {
               top: const BorderSide(color: Colors.transparent)));
     }
 
+    // The look: a band in the theme's colour, with the selected tab in the
+    // page's paper and rounded at the top, opening onto the page; the
+    // others light on the band.
+    {
+      final dark = Prefs.darkThemeOn;
+      final page = Prefs.getChosenColor(context);
+      final strip = Look.strip(dark: dark);
+      final onPage = Look.heading(dark: Prefs.pageIsDark);
+      const radius = BorderRadius.vertical(top: Radius.circular(10));
+      themeData.tabsArea
+        ..color = strip
+        ..border = null
+        ..gapBottomBorder = BorderSide.none
+        ..initialGap = 6
+        ..middleGap = 2;
+      themeData.tab
+        // A tenth larger than the tabs were, as in the redesign.
+        ..textStyle = (themeData.tab.textStyle ?? const TextStyle()).copyWith(
+          color: Look.barAccent(),
+          fontSize: 15.5,
+        )
+        ..padding = const EdgeInsets.fromLTRB(13, 7, 9, 7)
+        ..margin = const EdgeInsets.only(top: 4)
+        ..normalButtonColor = Look.barAccent()
+        ..hoverButtonColor = Look.onBar()
+        ..decoration = const BoxDecoration(borderRadius: radius)
+        ..selectedStatus.fontColor = onPage
+        ..selectedStatus.normalButtonColor = onPage
+        ..selectedStatus.decoration = BoxDecoration(
+          color: page,
+          borderRadius: radius,
+        )
+        ..highlightedStatus.decoration = BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: radius,
+        );
+      themeData.contentArea.decoration = BoxDecoration(color: page);
+    }
+
     // With books side by side, the selected tab is the pane clicked in last.
     // Its tab carries the same line along the top as that pane, so the two
     // can be matched at a glance (#201).
@@ -341,8 +417,9 @@ class _ReaderContainerState extends State<ReaderContainer> {
     // cannot watch two notifiers simultaneity in a single widget
     // so warp in consumer for watching theme change
     _homeTab.content = multiWindowMode ? Container() : _homeView();
-    final tabsArea =
-        getTabArea(themeData, multiWindowMode, [_homeTab, ...tabs], books);
+    _pickerTab.content = multiWindowMode ? Container() : _pickerView();
+    final tabsArea = getTabArea(themeData, multiWindowMode,
+        [_homeTab, ...tabs, if (_picker) _pickerTab, _newTab], books);
     if (multiWindowMode) {
       return Stack(
         children: [
@@ -351,6 +428,10 @@ class _ReaderContainerState extends State<ReaderContainer> {
             Padding(
                 padding: const EdgeInsets.fromLTRB(1, 31, 1, 1),
                 child: _homeView())
+          else if (_onPicker)
+            Padding(
+                padding: const EdgeInsets.fromLTRB(1, 31, 1, 1),
+                child: _pickerView())
           else
             getColumns(books),
         ],
@@ -554,8 +635,13 @@ class _ReaderContainerState extends State<ReaderContainer> {
     } else {
       _tabController!.setTabs(tabs);
     }
-    _tabController!.selectedIndex =
-        _home ? 0 : context.read<OpenningBooksProvider>().selectedBookIndex + 1;
+    // The New tab is just before the +, the last tab.
+    final pickerIndex = _picker ? tabs.length - 2 : -1;
+    _tabController!.selectedIndex = _home
+        ? 0
+        : _onPicker
+            ? pickerIndex
+            : context.read<OpenningBooksProvider>().selectedBookIndex + 1;
     return Consumer<ThemeChangeNotifier>(
       builder: ((context, themeChangeNotifier, child) {
         // tabbed view uses custom theme and provide TabbedViewTheme.
@@ -577,13 +663,14 @@ class _ReaderContainerState extends State<ReaderContainer> {
                 selectToEnableButtons: false,
                 controller: _tabController!,
                 tabsAreaButtonsBuilder: (context, tabsCount) {
-                  if (tabsCount <= 1) return [];
+                  // The home tab and the +: no books open.
+                  if (tabsCount <= 2) return [];
                   return [
                     TabButton(
                       icon: IconProvider.data(Icons.delete_sweep),
                       iconSize: 22.0,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      hoverColor: Theme.of(context).colorScheme.primary,
+                      color: Look.barAccent(),
+                      hoverColor: Look.onBar(),
                       toolTip: AppLocalizations.of(context)!.closeAll,
                       onPressed: _closeAllTabs,
                     ),
@@ -591,10 +678,21 @@ class _ReaderContainerState extends State<ReaderContainer> {
                 },
                 onTabSelection: (selectedIndex) {
                   if (selectedIndex == null) return;
-                  if (selectedIndex == 0) {
-                    setState(() => _home = true);
+                  if (selectedIndex == pickerIndex) {
+                    setState(() {
+                      _home = false;
+                      _onPicker = true;
+                    });
                     return;
                   }
+                  if (selectedIndex == 0) {
+                    setState(() {
+                      _home = true;
+                      _onPicker = false;
+                    });
+                    return;
+                  }
+                  if (_onPicker) setState(() => _onPicker = false);
                   context
                       .read<OpenningBooksProvider>()
                       .updateSelectedBookIndex(selectedIndex - 1);
@@ -602,13 +700,41 @@ class _ReaderContainerState extends State<ReaderContainer> {
                   _leaveHome();
                 },
                 tabCloseInterceptor: (int tabIndex) {
+                  if (tabIndex == pickerIndex) {
+                    setState(() {
+                      _picker = _onPicker = false;
+                      if (books.isEmpty) _home = true;
+                    });
+                    return false;
+                  }
                   if (tabIndex > 0) closeTab(tabIndex - 1, _tabController!);
                   return false;
                 },
                 draggableTabBuilder:
                     (int tabIndex, TabData tab, Widget tabWidget) {
-                  // The home tab stays first, and is not moved.
-                  if (tabIndex == 0) {
+                  // The + opens the library, and is not selected or moved.
+                  if (identical(tab, _newTab)) {
+                    final mr = tabWidget as MouseRegion;
+                    final gd = mr.child as GestureDetector;
+                    return Draggable<int>(
+                        maxSimultaneousDrags: 0,
+                        feedback: const SizedBox.shrink(),
+                        child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onHover: mr.onHover,
+                            onExit: mr.onExit,
+                            child: GestureDetector(
+                                // A New tab, with the Tipiṭaka to choose
+                                // from; the one there already if open.
+                                onTap: () => setState(() {
+                                  _home = false;
+                                  _picker = _onPicker = true;
+                                }),
+                                child: gd.child)));
+                  }
+                  // The home tab stays first, the New tab last before the
+                  // +; neither is moved.
+                  if (tabIndex == 0 || identical(tab, _pickerTab)) {
                     return Draggable<int>(
                         maxSimultaneousDrags: 0,
                         feedback: const SizedBox.shrink(),

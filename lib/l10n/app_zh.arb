@@ -379,5 +379,6 @@
   "scrollUpDown": "上下",
   "scrollSideways": "左右",
   "openBook": "打开书籍",
-  "textSize": "文字大小"
+  "textSize": "文字大小",
+  "newTab": "新标签页"
 }

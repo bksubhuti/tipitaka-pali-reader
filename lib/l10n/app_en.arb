@@ -733,5 +733,6 @@
   "scrollUpDown": "Up and down",
   "scrollSideways": "Side to side",
   "openBook": "Open Book",
-  "textSize": "Text size"
+  "textSize": "Text size",
+  "newTab": "New tab"
 }

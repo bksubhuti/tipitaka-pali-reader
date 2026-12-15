@@ -16,11 +16,11 @@ class SelectThemeWidget extends StatelessWidget {
 
     // Extracting the current theme's primary and secondary colors
     final currentPrimaryColor = isLight
-        ? myFlexSchemes[Prefs.themeIndex].light.primary
-        : myFlexSchemes[Prefs.themeIndex].dark.primary;
+        ? Look.scheme.light.primary
+        : Look.scheme.dark.primary;
     final currentSecondaryColor = isLight
-        ? myFlexSchemes[Prefs.themeIndex].light.secondary
-        : myFlexSchemes[Prefs.themeIndex].dark.secondary;
+        ? Look.scheme.light.secondary
+        : Look.scheme.dark.secondary;
 
     // PopupMenuButton for theme selection. The name and the colour samples
     // open it too, not just the arrow.
@@ -68,7 +68,7 @@ class SelectThemeWidget extends StatelessWidget {
         children: [
           // Display current theme name and color icons
           ColoredText(
-            myFlexSchemes[Prefs.themeIndex].name,
+            Look.scheme.name,
           ),
           const SizedBox(width: 8),
           Icon(Icons.lens, color: currentPrimaryColor, size: 26),

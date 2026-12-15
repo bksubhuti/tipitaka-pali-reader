@@ -160,8 +160,9 @@ class ThemeChangeNotifier extends ChangeNotifier {
   }
 
   // Returns dark ThemeData made by FlexColorScheme
-  ThemeData get darkTheme => FlexThemeData.dark(
-        colors: myFlexSchemes[Prefs.themeIndex].dark,
+  ThemeData get darkTheme => _look(_darkTheme, dark: true);
+  ThemeData get _darkTheme => FlexThemeData.dark(
+        colors: Look.scheme.dark,
         surfaceMode: FlexSurfaceMode.highScaffoldLowSurface,
         blendLevel: 2,
         tabBarStyle: FlexTabBarStyle.forAppBar,
@@ -213,9 +214,55 @@ class ThemeChangeNotifier extends ChangeNotifier {
         ),
       );
 
+  /// The look's paper surfaces and dark bars, in the theme's colours, over
+  /// the theme FlexColorScheme makes from them.
+  ThemeData _look(ThemeData base, {required bool dark}) {
+    final page = Look.page(dark: dark);
+    final side = Look.side(dark: dark);
+    final raised = Look.raised(dark: dark);
+    final ink = Look.ink(dark: dark);
+    final rule = Look.rule(dark: dark);
+    final onBar = Look.onBar();
+    return base.copyWith(
+      scaffoldBackgroundColor: page,
+      canvasColor: page,
+      dividerColor: rule,
+      colorScheme: base.colorScheme.copyWith(
+        surface: page,
+        onSurface: ink,
+        surfaceContainerLowest: page,
+        surfaceContainerLow: side,
+        surfaceContainer: side,
+        surfaceContainerHigh: raised,
+        surfaceContainerHighest: raised,
+        outlineVariant: rule,
+      ),
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: Look.bar(dark: dark),
+        foregroundColor: onBar,
+        surfaceTintColor: Colors.transparent,
+        iconTheme: IconThemeData(color: onBar),
+        actionsIconTheme: IconThemeData(color: Look.barAccent()),
+        titleTextStyle: (base.appBarTheme.titleTextStyle ??
+                base.textTheme.titleLarge ??
+                const TextStyle())
+            .copyWith(color: onBar),
+      ),
+      navigationRailTheme:
+          base.navigationRailTheme.copyWith(backgroundColor: side),
+      drawerTheme: base.drawerTheme.copyWith(backgroundColor: side),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: page),
+      cardTheme: base.cardTheme.copyWith(
+        color: side,
+        surfaceTintColor: Colors.transparent,
+      ),
+    );
+  }
+
   // Returns light ThemeData made by FlexColorScheme
-  ThemeData get themeData => FlexThemeData.light(
-        colors: myFlexSchemes[Prefs.themeIndex].light,
+  ThemeData get themeData => _look(_lightTheme, dark: false);
+  ThemeData get _lightTheme => FlexThemeData.light(
+        colors: Look.scheme.light,
         surfaceMode: FlexSurfaceMode.highScaffoldLowSurface,
         blendLevel: 1,
         appBarStyle: Prefs.useM3 ? FlexAppBarStyle.surface : null,

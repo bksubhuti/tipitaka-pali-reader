@@ -369,5 +369,6 @@
   "turnOffInSettings": "Turn off in settings",
   "copiedFormatted": "Copied with formatting.",
   "copiedPlain": "Copied as plain text.",
-  "restoreTabsQuestion": "Open the {count} books you had open last time?"
+  "restoreTabsQuestion": "Open the {count} books you had open last time?",
+  "newTab": "New tab"
 }
