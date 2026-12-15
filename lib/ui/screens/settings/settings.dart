@@ -69,8 +69,14 @@ class DarkModeSettingView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // The buttons under the name, as the paper and the colour: beside
+        // it, a narrow panel broke the name ("Pag e").
         ListTile(
-          trailing: Consumer<ThemeChangeNotifier>(
+          subtitle: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Consumer<ThemeChangeNotifier>(
               builder: ((context, themeChangeNotifier, child) => ToggleButtons(
                     onPressed: (int index) {
                       final themeNotifier = Provider.of<ThemeChangeNotifier>(
@@ -79,12 +85,16 @@ class DarkModeSettingView extends StatelessWidget {
                       themeNotifier.toggleTheme(PageTheme.values[index]);
                     },
                     isSelected: context.read<ThemeChangeNotifier>().isSelected,
+                    constraints:
+                        const BoxConstraints(minWidth: 40, minHeight: 36),
                     children: const <Widget>[
-                      Icon(Icons.wb_sunny),
-                      Icon(Icons.color_lens),
-                      Icon(Icons.bedtime),
+                      Icon(Icons.wb_sunny, size: 20),
+                      Icon(Icons.color_lens, size: 20),
+                      Icon(Icons.bedtime, size: 20),
                     ],
                   ))),
+            ),
+          ),
           title: Text(
             AppLocalizations.of(context)!.darkMode,
           ),

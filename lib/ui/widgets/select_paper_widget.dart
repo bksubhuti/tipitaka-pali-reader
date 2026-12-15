@@ -47,7 +47,9 @@ class SelectPaperWidget extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ColoredText(current.name(context)),
+          // On two lines where the panel is narrow: "Aged parchment" ran
+          // past its edge.
+          Flexible(child: ColoredText(current.name(context))),
           const SizedBox(width: 8),
           _Swatch(paper: current, size: 26),
           const SizedBox(width: 8),
