@@ -261,10 +261,12 @@ class ThemeChangeNotifier extends ChangeNotifier {
       scaffoldBackgroundColor: page,
       canvasColor: page,
       dividerColor: rule,
-      hoverColor: note,
-      highlightColor: note,
-      splashColor: note,
-      focusColor: note,
+      // See-through, so a hover on a dark bar (the dictionary's title bar)
+      // does not lay a light square over its white icons.
+      hoverColor: muted.withValues(alpha: 0.10),
+      highlightColor: muted.withValues(alpha: 0.14),
+      splashColor: muted.withValues(alpha: 0.14),
+      focusColor: muted.withValues(alpha: 0.14),
       iconTheme: base.iconTheme.copyWith(color: muted),
       dividerTheme: base.dividerTheme.copyWith(color: rule),
       bottomSheetTheme: base.bottomSheetTheme.copyWith(
@@ -342,9 +344,8 @@ class ThemeChangeNotifier extends ChangeNotifier {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)))),
       iconButtonTheme: IconButtonThemeData(
+          // The hover is the icon's own colour, faint, on any background.
           style: IconButton.styleFrom(
-              hoverColor: note,
-              highlightColor: note,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)))),
       listTileTheme: base.listTileTheme.copyWith(
