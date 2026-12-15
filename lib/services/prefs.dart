@@ -268,7 +268,13 @@ class Prefs {
   static set localeVal(int value) => instance.setInt(localeValPref, value);
 
   static int get themeIndex =>
-      instance.getInt(themeIndexPref) ?? defaultThemeIndex;
+      instance.getInt(themeIndexPref) ?? lacquerThemeIndex;
+
+  /// The theme of a new install: Lacquer, the redesign's cream and brown.
+  static int get lacquerThemeIndex {
+    final i = myFlexSchemes.indexWhere((s) => s.name == MyThemes.lacquerName);
+    return i < 0 ? defaultThemeIndex : i;
+  }
   static set themeIndex(int value) => instance.setInt(themeIndexPref, value);
 
   static String get themeName =>

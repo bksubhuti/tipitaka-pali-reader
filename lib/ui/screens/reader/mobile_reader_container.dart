@@ -1,3 +1,4 @@
+import 'package:tipitaka_pali/data/flex_theme_data.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -139,9 +140,14 @@ class _MobileReaderContainerState extends State<MobileReaderContainer> {
               Scaffold(
                 appBar: AppBar(
                   toolbarHeight: barHeight,
+                  // The dark band of the tabs, as on a computer.
+                  backgroundColor: Look.strip(dark: Prefs.darkThemeOn),
+                  foregroundColor: Look.onBar(),
+                  surfaceTintColor: Colors.transparent,
+                  scrolledUnderElevation: 0,
                   // ☰, and the open books as tabs that slide sideways.
                   leading: IconButton(
-                    icon: const Icon(Icons.menu),
+                    icon: Icon(Icons.menu, color: Look.barAccent()),
                     tooltip:
                         MaterialLocalizations.of(context).openAppDrawerTooltip,
                     onPressed: MobileReaderContainer.openPanel,
@@ -274,7 +280,13 @@ class _BookTabStripState extends State<_BookTabStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    // As the tabs on a computer: light on the dark band, the chosen one in
+    // the page's paper, rounded at the top and opening onto the page.
+    final page = Prefs.getChosenColor(context);
+    final onPage = Look.heading(dark: Prefs.pageIsDark);
+    final onBand = Look.barAccent();
+    const radius = BorderRadius.vertical(top: Radius.circular(8));
+    final tabHeight = widget.height - 8;
     final script = context.watch<ScriptLanguageProvider>().currentScript;
     final fontName = FontUtils.getfontName(script: script);
     final closeTooltip = AppLocalizations.of(context)!.close;
@@ -285,29 +297,26 @@ class _BookTabStripState extends State<_BookTabStrip> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // The welcome screen: a small house, first and never closed.
             Padding(
               key: widget.homeSelected ? _selectedKey : null,
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Material(
-                color: widget.homeSelected
-                    ? colors.primaryContainer
-                    : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(5),
+                color: widget.homeSelected ? page : Colors.transparent,
+                borderRadius: radius,
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: widget.homeSelected ? null : widget.onHome,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
                     child: SizedBox(
-                      // As tall as the books' tabs, with their close buttons.
-                      height: 22,
-                      child: Icon(Icons.home,
-                          size: 14,
-                          color: widget.homeSelected
-                              ? colors.onPrimaryContainer
-                              : null),
+                      // As tall as the books' tabs.
+                      height: tabHeight,
+                      child: Icon(Icons.home_outlined,
+                          size: 18,
+                          color: widget.homeSelected ? onPage : onBand),
                     ),
                   ),
                 ),
@@ -317,33 +326,33 @@ class _BookTabStripState extends State<_BookTabStrip> {
               Builder(builder: (context) {
                 final selected = index == widget.selectedIndex;
                 final book = widget.books[index]['book'] as Book;
-                final color = selected ? colors.onPrimaryContainer : null;
+                final color = selected ? onPage : onBand;
                 return Padding(
                   key: selected ? _selectedKey : null,
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Material(
-                    color: selected
-                        ? colors.primaryContainer
-                        : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(5),
+                    color: selected ? page : Colors.transparent,
+                    borderRadius: radius,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: selected ? null : () => widget.onSelected(index),
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 7),
-                        child: Row(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: SizedBox(
+                          height: tabHeight,
+                          child: Row(
                           children: [
                             ConstrainedBox(
                               // A long name is cut short, so that a few
                               // tabs still fit across.
-                              constraints: const BoxConstraints(maxWidth: 90),
+                              constraints: const BoxConstraints(maxWidth: 110),
                               child: Text(
                                 PaliScript.getScriptOf(
                                     script: script, romanText: book.name),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontFamily: fontName,
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     color: color,
                                     fontWeight: selected
                                         ? FontWeight.w600
@@ -356,11 +365,12 @@ class _BookTabStripState extends State<_BookTabStrip> {
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(
                                   minWidth: 22, minHeight: 22),
-                              iconSize: 11,
+                              iconSize: 13,
                               icon: Icon(Icons.close, color: color),
                               onPressed: () => widget.onClosed(index),
                             ),
                           ],
+                        ),
                         ),
                       ),
                     ),

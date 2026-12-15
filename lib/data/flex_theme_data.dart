@@ -246,7 +246,7 @@ abstract final class Look {
   static FlexSchemeData get scheme {
     final i = Prefs.themeIndex;
     return myFlexSchemes[
-        i >= 0 && i < myFlexSchemes.length ? i : defaultThemeIndex];
+        i >= 0 && i < myFlexSchemes.length ? i : Prefs.lacquerThemeIndex];
   }
 
   static bool get lacquer => scheme.name == MyThemes.lacquerName;
