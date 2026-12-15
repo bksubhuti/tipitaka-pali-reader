@@ -26,8 +26,8 @@ class UpdateCheck {
   /// The store page to update from, once an update is due; null until then.
   static final ValueNotifier<Uri?> storePage = ValueNotifier(null);
 
-  /// The home-screen video (url, title) from messages.json `general.video`,
-  /// unless there is none or the reader put it in the bin.
+  /// The home-screen video (url, title): the newest in messages.json
+  /// `general.videos`, unless there is none or the reader put it in the bin.
   static final ValueNotifier<(String, String)?> video = ValueNotifier(null);
 
   static bool _started = false;
@@ -49,10 +49,19 @@ class UpdateCheck {
           final data = jsonDecode(response.body) as Map<String, dynamic>;
           final latest = _buildOf('${data[_platform]?['currentVersion']}');
           if (latest != null) Prefs.latestBuild = latest;
-          final v = data['general']?['video'];
-          final url = v is Map ? '${v['url'] ?? ''}' : '';
-          Prefs.homeVideoUrl = url.startsWith('https://') ? url : '';
-          Prefs.homeVideoTitle = v is Map ? '${v['title'] ?? ''}' : '';
+          // `videos`, newest first; builds before the list read `video`.
+          final general = data['general'];
+          final list = general?['videos'] is List
+              ? general['videos'] as List
+              : [general?['video']];
+          final kept = [
+            for (final v in list)
+              if (v is Map && '${v['url'] ?? ''}'.startsWith('https://'))
+                {'url': '${v['url']}', 'title': '${v['title'] ?? ''}'}
+          ];
+          Prefs.homeVideos = jsonEncode(kept);
+          Prefs.homeVideoUrl = kept.isEmpty ? '' : kept.first['url']!;
+          Prefs.homeVideoTitle = kept.isEmpty ? '' : kept.first['title']!;
           Prefs.updateCheckedOn = today;
         }
       } catch (e) {
@@ -78,6 +87,21 @@ class UpdateCheck {
     video.value = url.isEmpty || url == Prefs.homeVideoDismissed
         ? null
         : (url, Prefs.homeVideoTitle);
+  }
+
+  /// Every video in messages.json (url, title), newest first, as last read.
+  static List<(String, String)> get videos {
+    try {
+      final list = jsonDecode(Prefs.homeVideos) as List;
+      if (list.isNotEmpty) {
+        return [
+          for (final v in list) ('${v['url']}', '${v['title']}'),
+        ];
+      }
+    } catch (_) {}
+    // Read before there was a list: the one video it named.
+    final url = Prefs.homeVideoUrl;
+    return url.isEmpty ? [] : [(url, Prefs.homeVideoTitle)];
   }
 
   /// Puts the video away until messages.json names another.

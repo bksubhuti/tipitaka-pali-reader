@@ -140,6 +140,7 @@ const String updateDismissedBuildPref = "updateDismissedBuild";
 const String homeVideoUrlPref = "homeVideoUrl";
 const String homeVideoTitlePref = "homeVideoTitle";
 const String homeVideoDismissedPref = "homeVideoDismissed";
+const String homeVideosPref = "homeVideos";
 const String hideAiSearchNagPref = "hideAiSearchNag";
 const String aiTermsOfServicePref = "aiTermsOfService";
 const String quoteListPref = "quoteList";
@@ -919,6 +920,12 @@ class Prefs {
       instance.getString(homeVideoTitlePref) ?? '';
   static set homeVideoTitle(String value) =>
       instance.setString(homeVideoTitlePref, value);
+
+  /// Every video in messages.json (general.videos), as a JSON list of
+  /// {url, title}, newest first; empty until read. See UpdateCheck.videos.
+  static String get homeVideos => instance.getString(homeVideosPref) ?? '';
+  static set homeVideos(String value) =>
+      instance.setString(homeVideosPref, value);
 
   /// The video URL the reader put in the bin: a new video brings it back.
   static String get homeVideoDismissed =>

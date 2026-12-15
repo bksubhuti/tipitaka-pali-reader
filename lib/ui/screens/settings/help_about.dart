@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../dialogs/about_tpr_dialog.dart';
 import '../../widgets/colored_text.dart';
+import '../../widgets/home_video_button.dart';
 
 class HelpAboutView extends StatefulWidget {
   const HelpAboutView({super.key});
@@ -99,13 +100,11 @@ class _HelpAboutViewState extends State<HelpAboutView> {
       padding: const EdgeInsets.only(left: 32.0),
       child: ListTile(
         leading: const Icon(Icons.video_library), // Added Icon
-        title: const ColoredText("YouTube Channel"),
+        title: const ColoredText("Videos"),
         focusColor: Theme.of(context).focusColor,
         hoverColor: Theme.of(context).hoverColor,
-        onTap: () => launchUrl(
-            Uri.parse(
-                "https://www.youtube.com/channel/UCMKjBJT7vMjyWt8RU4lpiDg"),
-            mode: LaunchMode.externalApplication),
+        // The list from messages.json, with the channel under it.
+        onTap: () => showVideoList(context),
       ),
     );
   }

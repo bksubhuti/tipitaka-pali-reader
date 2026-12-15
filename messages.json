@@ -6,9 +6,31 @@
     "dpdDate": "March, 2025",
     "tprResearchVersion": "1.2.7",
     "video": {
-      "url": "https://youtu.be/YEWX7hYMzE0",
-      "title": "Video: TPR Research demo"
-    }
+      "url": "https://youtu.be/MjkftFtL1bA",
+      "title": "Video: Quick look-up and link (ChatGPT, Claude)"
+    },
+    "videos": [
+      {
+        "url": "https://youtu.be/MjkftFtL1bA",
+        "title": "Quick look-up and link (ChatGPT, Claude)"
+      },
+      {
+        "url": "https://youtu.be/YEWX7hYMzE0",
+        "title": "TPR Research demo"
+      },
+      {
+        "url": "https://youtu.be/-RQEtnIkDrU",
+        "title": "TPR promotion video"
+      },
+      {
+        "url": "https://youtu.be/tJXhPFZO6Xs",
+        "title": "AI search"
+      },
+      {
+        "url": "https://youtu.be/zgmkYP7UqtU",
+        "title": "Get a key for TPR"
+      }
+    ]
   },
   "android": {
     "currentVersion": "3.1.13+144",
