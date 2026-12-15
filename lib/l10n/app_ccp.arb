@@ -370,5 +370,6 @@
   "copiedFormatted": "Copied with formatting.",
   "copiedPlain": "Copied as plain text.",
   "restoreTabsQuestion": "Open the {count} books you had open last time?",
-  "newTab": "New tab"
+  "newTab": "New tab",
+  "chooseForMe": "Choose for me"
 }

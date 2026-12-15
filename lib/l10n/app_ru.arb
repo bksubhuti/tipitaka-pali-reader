@@ -380,5 +380,6 @@
   "scrollSideways": "Вбок",
   "openBook": "Открыть книгу",
   "textSize": "Размер текста",
-  "newTab": "Новая вкладка"
+  "newTab": "Новая вкладка",
+  "chooseForMe": "Выбрать за меня"
 }

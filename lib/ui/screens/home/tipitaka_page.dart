@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:tipitaka_pali/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../../business_logic/models/book.dart';
@@ -123,14 +126,49 @@ class _TipitakaPageState extends State<TipitakaPage> {
     ];
   }
 
-  Future<void> _openBook(Book book) async {
-    final firstPage =
+  Future<void> _openBook(Book book, {int? page}) async {
+    final firstPage = page ??
         await BookDatabaseRepository(DatabaseHelper()).getFirstPage(book.id);
     if (!mounted) return;
     context
         .read<OpenningBooksProvider>()
         .add(book: book, currentPage: firstPage);
     if (Mobile.isPhone(context)) MobileReaderContainer.show(context);
+  }
+
+  static final _random = Random();
+
+  /// Choose for me: a sutta of the Mūla, a story of the Dhammapada
+  /// commentary or a Jātaka story, each of the three as likely, opened at
+  /// its page.
+  Future<void> _chooseForMe() async {
+    final db = await DatabaseHelper().database;
+    final pools = [
+      // The suttas of the five nikāyas' Pāḷi.
+      "SELECT s.book_id AS book_id, b.name AS book_name, s.page_number AS page "
+          "FROM suttas s JOIN books b ON b.id = s.book_id "
+          "WHERE s.book_id LIKE 'mula\\_%' ESCAPE '\\'",
+      // The Dhammapada commentary's stories (…vatthu).
+      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page "
+          "FROM tocs t JOIN books b ON b.id = t.book_id "
+          "WHERE t.book_id LIKE 'attha_ku_02_%' AND t.name LIKE '%vatthu'",
+      // The Jātaka commentary's stories (…jātakavaṇṇanā).
+      "SELECT t.book_id AS book_id, b.name AS book_name, t.page_number AS page "
+          "FROM tocs t JOIN books b ON b.id = t.book_id "
+          "WHERE t.book_id LIKE 'attha_ku_zat_%' "
+          "AND t.name LIKE '%jātakavaṇṇanā'",
+    ]..shuffle(_random);
+    for (final sql in pools) {
+      final rows = await db.rawQuery('$sql ORDER BY RANDOM() LIMIT 1');
+      if (rows.isEmpty) continue;
+      final row = rows.first;
+      await _openBook(
+          Book(
+              id: row['book_id'] as String,
+              name: row['book_name'] as String? ?? ''),
+          page: row['page'] as int?);
+      return;
+    }
   }
 
   @override
@@ -147,7 +185,26 @@ class _TipitakaPageState extends State<TipitakaPage> {
         if (columns == null) return const SizedBox(height: 200);
         return LayoutBuilder(builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final header = Column(children: [
+          final accent = Look.barAccent();
+          final choose = InkWell(
+            onTap: _chooseForMe,
+            child: Container(
+              padding: const EdgeInsets.only(bottom: 6),
+              decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: accent))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.shuffle, size: 20, color: accent),
+                const SizedBox(width: 12),
+                Text(AppLocalizations.of(context)!.chooseForMe,
+                    style: TextStyle(
+                        fontFamily: 'Gentium Plus',
+                        fontStyle: FontStyle.italic,
+                        fontSize: 22,
+                        color: heading)),
+              ]),
+            ),
+          );
+          final title = Column(children: [
             Text('Tipiṭaka',
                 style: TextStyle(
                     fontFamily: 'Gentium Plus',
@@ -159,6 +216,20 @@ class _TipitakaPageState extends State<TipitakaPage> {
             Text('The Three Baskets and other works',
                 style: TextStyle(
                     fontFamily: 'Gentium Plus', fontSize: 22, color: quiet)),
+          ]);
+          final header = Column(children: [
+            // Choose for me at the left, beside the title, as in the
+            // redesign; under it on a narrow window.
+            if (width >= 900)
+              Stack(alignment: Alignment.center, children: [
+                Align(alignment: Alignment.centerLeft, child: choose),
+                title,
+              ])
+            else ...[
+              title,
+              const SizedBox(height: 16),
+              choose,
+            ],
             const SizedBox(height: 24),
             Row(children: [
               Expanded(child: Divider(color: rule, thickness: 1)),
