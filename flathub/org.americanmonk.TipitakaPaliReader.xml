@@ -30,6 +30,21 @@
   </description>
 
   <releases>
+    <release version="3.2.0+145" date="2026-12-16">
+      <description>
+        <p>
+          A new look for reading.
+        </p>
+        <ul>
+          <li>A new theme with paper pages and Gentium Plus for the Pāḷi</li>
+          <li>Appearance panel: typeface, text size, line spacing, margins and page</li>
+          <li>Translations in TPR Serif under each sentence, with a switch to turn italics off</li>
+          <li>A New tab with the Tipiṭaka and "Choose for me"</li>
+          <li>Read aloud marks the word being read</li>
+          <li>TPR Research: connect from Claude's connectors directory</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.1.13+144" date="2026-12-11">
       <description>
         <p>
