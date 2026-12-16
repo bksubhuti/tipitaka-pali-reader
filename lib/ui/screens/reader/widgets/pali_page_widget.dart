@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flutter/rendering.dart';
@@ -1049,8 +1051,15 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     // colour, over the default colours only: a colour the reader chose
     // stays. On a paper the page is light, whatever the theme.
     final darkPage = Prefs.pageIsDark;
+    // On the Mac, Flutter draws text heavier than a browser does (flutter
+    // #67034), so the look's ink is a shade lighter there: 85% of it over
+    // the page, to read as the redesign does in Chrome.
+    final ink = !kIsWeb && Platform.isMacOS
+        ? Color.alphaBlend(Look.ink(dark: darkPage).withValues(alpha: 0.85),
+            Theme.of(context).colorScheme.surface)
+        : Look.ink(dark: darkPage);
     if (Prefs.paliTextColor == defaultPaliTextColor) {
-      paliTextColorInt = Look.ink(dark: darkPage).toARGB32();
+      paliTextColorInt = ink.toARGB32();
     }
     final translationColorInt =
         Prefs.translationColor == defaultTranslationColor
@@ -1098,7 +1107,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
 
     String baseStyle;
     if (isBilingual) {
-      String themeColor = _toCssHex(Look.ink(dark: darkPage).toARGB32());
+      String themeColor = _toCssHex(ink.toARGB32());
       baseStyle = "color: $themeColor;";
     } else {
       baseStyle = "${boldStyle}color: $paliTextColorCss;";
