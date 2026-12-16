@@ -10,7 +10,7 @@ import 'package:tipitaka_pali/services/prefs.dart';
 class TprResearch {
   static const url = 'https://tpr.americanmonk.org/mcp';
   static const privacy =
-      'https://americanmonk.org/privacy-policy-for-tpr-research/';
+      'https://tpr.americanmonk.org/privacy';
 
   /// The Flathub build: sandboxed, with no way into other apps' settings in
   /// the home folder, so the Codex and Gemini setups ask the AI app to add
