@@ -298,9 +298,8 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
               ),
             ),
 
-          // With a translation on screen, on this page only: the quick view
-          // keeps to the common switches.
-          if (shown.shownLanguages.isNotEmpty && !widget.isMobilePopup)
+          // With a translation on screen.
+          if (shown.shownLanguages.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: CheckboxListTile(
