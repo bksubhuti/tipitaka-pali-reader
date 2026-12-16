@@ -915,11 +915,20 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       content = content.replaceAllMapped(
           _breakBeforePali, (m) => m.group(1)!);
     }
+    content = content.replaceAllMapped(_headingParagraph, (m) => m
+        .group(0)!
+        .replaceAll('class="translation_text"',
+            'class="heading_translation"'));
     content = _changeToInlineStyle(content);
 
     return content;
   }
 
+  // A heading's paragraph, up to where it ends: by then its </p> has been
+  // made a line break ([_addLineBreak]).
+  static final _headingParagraph = RegExp(
+      r'<p class="(?:heading\d|t2|t3|th31)">.*?(?=<span class="linebreak"|</p>|$)',
+      dotAll: true);
   static final _breakBeforePali =
       RegExp(r'<br>\s*(<span class="palitext")');
   static final _breakBeforeTranslation =
@@ -1067,7 +1076,9 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
         : Prefs.translationColor;
     final headingCss =
         ' font-weight: normal; font-style: italic; color: '
-        '${_toCssHex(Look.heading(dark: darkPage).toARGB32())};';
+        '${_toCssHex(Look.heading(dark: darkPage).toARGB32())};'
+        // Close to the text it heads, as in the redesign.
+        ' margin-bottom: 0;';
     String paliTextColorCss = _toCssHex(paliTextColorInt);
 
     // Detect Bilingual
@@ -1098,7 +1109,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     final sideBySide = content.contains(SideBySide.rowBreak);
     final translationStyle = showTranslation
         ? "font-size: 0.76em; color: ${_toCssHex(translationColorInt)};"
-            " font-style: italic; font-family: 'TPR Serif';"
+            " font-style: italic; font-weight: normal; font-family: 'TPR Serif';"
             "${sideBySide || !showPali ? '' : ' display: block; margin: 4px 0 1.3em 15px;'}"
         : "display: none;";
 
@@ -1119,6 +1130,14 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       // Dynamic Classes
       'palitext': paliStyle,
       'translation_text': translationStyle,
+      // Under a heading: centred with it, nothing below but the heading's
+      // own space. A style of its own, not added to the one above: the
+      // first of two margins was the one kept.
+      'heading_translation': showTranslation
+          ? "font-size: 0.76em; color: ${_toCssHex(translationColorInt)};"
+              " font-style: italic; font-weight: normal;"
+              " font-family: 'TPR Serif'; display: block; margin: 2px 0 0 0;"
+          : 'display: none;',
       'english_text': translationStyle,
       'vietnamese_text': translationStyle,
       'pageheader': translationStyle,
@@ -1127,10 +1146,10 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       'bld': 'font-weight:bold; color: inherit;',
       't5': 'font-weight:bold; color: inherit;',
       't1': baseStyle,
-      't3': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;$headingCss',
-      't2': 'font-size: 1.7em; font-weight:bold; color: $paliTextColorCss;$headingCss',
+      't3': 'font-size: 1.7em; color: $paliTextColorCss;$headingCss',
+      't2': 'font-size: 1.7em; color: $paliTextColorCss;$headingCss',
       'th31':
-          'font-size: 1.7em; text-align:center; font-weight: bold; color: $paliTextColorCss;$headingCss',
+          'font-size: 1.7em; text-align:center; color: $paliTextColorCss;$headingCss',
       'centered': 'text-align:center; $baseStyle',
       'paranum': 'font-weight: bold; $baseStyle',
       'indent': 'text-indent:1.3em; margin-left:2em; $baseStyle',
@@ -1142,35 +1161,35 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       // 2 a vagga or sutta, then sections. 0 is a title line at the head of
       // a book ("Namo tassa…", the nikāya's name).
       'heading0':
-          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.3em; text-align:center; $baseStyle$headingCss',
       'heading1':
-          'font-size: 1.8em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.8em; text-align:center; $baseStyle$headingCss',
       'heading2':
-          'font-size: 1.55em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.55em; text-align:center; $baseStyle$headingCss',
       'heading3':
-          'font-size: 1.4em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.4em; text-align:center; $baseStyle$headingCss',
       'heading4':
-          'font-size: 1.25em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.25em; text-align:center; $baseStyle$headingCss',
       'heading5':
-          'font-size: 1.15em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.15em; text-align:center; $baseStyle$headingCss',
       'heading6':
-          'font-size: 1.1em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.1em; text-align:center; $baseStyle$headingCss',
       'heading7':
-          'font-size: 1.05em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.05em; text-align:center; $baseStyle$headingCss',
 
       // Headers
       'book':
-          'font-size: 1.9em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.9em; text-align:center; $baseStyle$headingCss',
       'chapter':
-          'font-size: 1.7em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.7em; text-align:center; $baseStyle$headingCss',
       'nikaya':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.6em; text-align:center; $baseStyle$headingCss',
       'title':
-          'font-size: 1.3em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.3em; text-align:center; $baseStyle$headingCss',
       'subhead':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.6em; text-align:center; $baseStyle$headingCss',
       'subsubhead':
-          'font-size: 1.6em; text-align:center; font-weight: bold; $baseStyle$headingCss',
+          'font-size: 1.6em; text-align:center; $baseStyle$headingCss',
 
       // Verses
       'gatha1': 'margin-bottom: 0em; margin-left: 5em; $baseStyle',

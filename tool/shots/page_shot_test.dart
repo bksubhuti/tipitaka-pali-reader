@@ -19,6 +19,7 @@ import 'package:tipitaka_pali/services/repositories/page_content_repo.dart';
 import 'package:tipitaka_pali/services/tts/tts_service.dart';
 import 'package:tipitaka_pali/ui/screens/reader/controller/reader_view_controller.dart';
 import 'package:tipitaka_pali/ui/screens/reader/widgets/pali_page_widget.dart';
+import 'package:tipitaka_pali/utils/page_composer.dart';
 import 'package:tipitaka_pali/utils/pali_script_converter.dart';
 
 class _Pages extends Fake implements PageContentRepository {}
@@ -41,16 +42,34 @@ Future<void> _font(String family, List<String> files) async {
   await loader.load();
 }
 
-const _block = '<p class="bodytext"><a name="s1_1"></a>'
-    '<span class="palitext">Atha kho rājā māgadho ajātasattu vedehiputto '
-    'tadahuposathe udānaṃ udānesi –</span><br>'
-    '<span class="translation_text" lang="en">There the King Ajātasattu of '
-    'Magadha, the son of Queen Videhā, uttered this joyful exclamation:'
-    '</span><br><a name="s1_2"></a><span class="palitext">“ramaṇīyā vata bho '
-    'dosinā ratti, abhirūpā vata bho dosinā ratti, dassanīyā vata bho '
-    'dosinā ratti.</span><br><span class="translation_text" lang="en">'
-    '“How delightful, friends, is this moonlit night! How beautiful is this '
-    'moonlit night! How lovely is this moonlit night!</span></p>';
+// Composed as the reader composes a page: a section heading with its
+// translation, then a paragraph of two sentences.
+final _block = PageComposer.compose([
+  const PageSentence(
+      paraId: 10,
+      lineId: 1,
+      pali: 'majjhimasīlaṃ',
+      headingLevel: 3,
+      translations: ['The Middle Morality']),
+  const PageSentence(
+      paraId: 11,
+      lineId: 1,
+      paraNum: '11',
+      pali: '11. “yathā vā paneke bhonto samaṇabrāhmaṇā saddhādeyyāni '
+          'bhojanāni bhuñjitvā te evarūpaṃ bījagāmabhūtagāmasamārambhaṃ '
+          'anuyuttā viharanti;',
+      translations: [
+        '‘Whereas some honourable recluses and brahmins, while living on '
+            'food offered by the faithful, continuously cause damage to seed '
+            'and plant life—’'
+      ]),
+  const PageSentence(
+      paraId: 11,
+      lineId: 2,
+      pali: 'iti evarūpā bījagāmabhūtagāmasamārambhā paṭivirato samaṇo '
+          'gotamo’ti.',
+      translations: ['‘the recluse Gotama abstains from damaging seed and plant life.’']),
+], languages: ['en']);
 
 void main() {
   testWidgets('page block', (tester) async {
@@ -68,7 +87,7 @@ void main() {
       await _font('Noto Serif',
           ['assets/fonts/NotoSerif-VariableFont_wdth,wght.ttf']);
     });
-    tester.view.physicalSize = const Size(1600, 700);
+    tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 2;
     final themes = ThemeChangeNotifier();
     await tester.pumpWidget(MultiProvider(
@@ -96,9 +115,17 @@ void main() {
             value: vc,
             child: Scaffold(
               backgroundColor: Theme.of(context).colorScheme.surface,
-              body: const SingleChildScrollView(
-                child: PaliPageWidget(
-                    pageNumber: 1, htmlContent: _block, script: Script.roman),
+              // One widget a block, as the reader's list draws a page.
+              body: SingleChildScrollView(
+                child: Column(children: [
+                  for (final (i, b) in PageComposer.blocksOf(_block).indexed)
+                    PaliPageWidget(
+                        pageNumber: 1,
+                        htmlContent: b,
+                        script: Script.roman,
+                        blockIndex: i,
+                        isFirstChunkOfPage: i == 0),
+                ]),
               ),
             ),
           );
