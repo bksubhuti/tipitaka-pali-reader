@@ -5,10 +5,9 @@ import '../../services/update_check.dart';
 
 const _channel = 'https://www.youtube.com/channel/UCMKjBJT7vMjyWt8RU4lpiDg';
 
-/// On the home screen, a card for the newest video in messages.json
+/// On the home screen, a card for each video in messages.json
 /// (`general.videos`, newest first: url and title), opened on YouTube;
-/// nothing when there is none. The bin puts it away until a newer video
-/// is put at the top of the list. "All videos" opens the whole list.
+/// nothing when there is none. A card's bin puts that video away.
 ///
 /// To add a video: put {url, title} first in `general.videos`, and set
 /// `general.video` to the same for builds older than the list.
@@ -28,10 +27,16 @@ class _HomeVideoButtonState extends State<HomeVideoButton> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<(String, String)?>(
-      valueListenable: UpdateCheck.video,
-      builder: (context, video, _) {
-        if (video == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<List<(String, String)>>(
+      valueListenable: UpdateCheck.shown,
+      builder: (context, videos, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final v in videos) _card(context, v)],
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, (String, String) video) {
         final (url, title) = video;
         final theme = Theme.of(context);
         void open() =>
@@ -65,28 +70,15 @@ class _HomeVideoButtonState extends State<HomeVideoButton> {
                             icon: const Icon(Icons.delete_outline, size: 20),
                             tooltip: 'Remove',
                             visualDensity: VisualDensity.compact,
-                            onPressed: UpdateCheck.dismissVideo,
+                            onPressed: () => UpdateCheck.dismissVideo(url),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          FilledButton.icon(
-                            icon: const Icon(Icons.play_arrow),
-                            label: const Text('Watch on YouTube'),
-                            onPressed: open,
-                          ),
-                          if (UpdateCheck.videos.length > 1)
-                            TextButton.icon(
-                              icon: const Icon(Icons.video_library_outlined),
-                              label: const Text('All videos'),
-                              onPressed: () => showVideoList(context),
-                            ),
-                        ],
+                      FilledButton.icon(
+                        icon: const Icon(Icons.play_arrow),
+                        label: const Text('Watch on YouTube'),
+                        onPressed: open,
                       ),
                     ],
                   ),
@@ -95,8 +87,6 @@ class _HomeVideoButtonState extends State<HomeVideoButton> {
             ),
           ),
         );
-      },
-    );
   }
 }
 

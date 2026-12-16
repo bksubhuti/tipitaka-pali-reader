@@ -26,9 +26,10 @@ class UpdateCheck {
   /// The store page to update from, once an update is due; null until then.
   static final ValueNotifier<Uri?> storePage = ValueNotifier(null);
 
-  /// The home-screen video (url, title): the newest in messages.json
-  /// `general.videos`, unless there is none or the reader put it in the bin.
-  static final ValueNotifier<(String, String)?> video = ValueNotifier(null);
+  /// The home-screen videos (url, title), newest first: those in
+  /// messages.json `general.videos` that the reader has not put in the bin.
+  static final ValueNotifier<List<(String, String)>> shown =
+      ValueNotifier(const []);
 
   static bool _started = false;
 
@@ -83,11 +84,17 @@ class UpdateCheck {
   }
 
   static void _showVideo() {
-    final url = Prefs.homeVideoUrl;
-    video.value = url.isEmpty || url == Prefs.homeVideoDismissed
-        ? null
-        : (url, Prefs.homeVideoTitle);
+    final binned = _binned;
+    shown.value = [
+      for (final v in videos)
+        if (!binned.contains(v.$1)) v
+    ];
   }
+
+  /// The urls the reader put in the bin, kept space-separated (a build
+  /// before the list kept one url there).
+  static Set<String> get _binned =>
+      Prefs.homeVideoDismissed.split(' ').where((u) => u.isNotEmpty).toSet();
 
   /// Every video in messages.json (url, title), newest first, as last read.
   static List<(String, String)> get videos {
@@ -104,10 +111,10 @@ class UpdateCheck {
     return url.isEmpty ? [] : [(url, Prefs.homeVideoTitle)];
   }
 
-  /// Puts the video away until messages.json names another.
-  static void dismissVideo() {
-    Prefs.homeVideoDismissed = Prefs.homeVideoUrl;
-    video.value = null;
+  /// Puts that video's card away for good.
+  static void dismissVideo(String url) {
+    Prefs.homeVideoDismissed = ({..._binned, url}).join(' ');
+    _showVideo();
   }
 
   /// The entry in messages.json for this install. On Linux, the Flathub
