@@ -247,6 +247,7 @@
   "stepWarningReset": "5. Per annullare questa operazione, dovrai resettare tutti i dati e perderai i segnalibri a meno che non sia stato fatto un backup.",
   "installEnglishTranslations": "Installa traduzioni in inglese",
   "boldPaliText": "Testo Pāḷi in grassetto",
+  "italicTranslation": "Traduzione in corsivo",
   "paliOnly": "Solo Pāḷi",
   "paliAndTranslation": "Pāḷi e traduzione",
   "translationOnly": "Solo traduzione",

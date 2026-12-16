@@ -91,6 +91,13 @@ class ThemeChangeNotifier extends ChangeNotifier {
     notifyListeners(); // Instantly updates the Reader view!
   }
 
+  bool get isTranslationItalic => Prefs.isTranslationItalic;
+
+  void onChangeIsTranslationItalic(bool italic) {
+    Prefs.isTranslationItalic = italic;
+    notifyListeners();
+  }
+
   /// The font chosen for the menus, or null for the language's own.
   String? get appFont => Prefs.appFontName.isEmpty ? null : Prefs.appFontName;
 

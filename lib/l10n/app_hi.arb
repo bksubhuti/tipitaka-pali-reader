@@ -247,6 +247,7 @@
   "stepWarningReset": "5. इसे पहले जैसा करने के लिए, आपको सारा डेटा रीसेट करना होगा, जिससे आपके बुकमार्क (यदि बैकअप न लिया हो) मिट जाएंगे।",
   "installEnglishTranslations": "अंग्रेजी अनुवाद इंस्टॉल करें",
   "boldPaliText": "बोल्ड पाली टेक्स्ट",
+  "italicTranslation": "अनुवाद इटैलिक में",
   "paliOnly": "केवल पाली",
   "paliAndTranslation": "पाली और अनुवाद",
   "translationOnly": "केवल अनुवाद",

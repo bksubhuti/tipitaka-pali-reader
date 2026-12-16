@@ -244,6 +244,7 @@
   "stepWarningReset": "၅။ ယခင်အတိုင်းပြန်ဖြစ်ရန် ဒေတာအားလုံးကို reset လုပ်ရမည်ဖြစ်ပြီး backup မလုပ်ထားပါက မှတ်သားထားသည်များ (bookmarks) ပျောက်ဆုံးသွားပါလိမ့်မည်။",
   "installEnglishTranslations": "အင်္ဂလိပ်ဘာသာပြန်များကို ထည့်သွင်းပါ",
   "boldPaliText": "ပါဠိစာသားကို စာလုံးအထူလုပ်ပါ",
+  "italicTranslation": "ဘာသာပြန်ကို စာလုံးစောင်း",
   "paliOnly": "ပါဠိသက်သက်",
   "paliAndTranslation": "ပါဠိနှင့် ဘာသာပြန်",
   "translationOnly": "ဘာသာပြန်သက်သက်",

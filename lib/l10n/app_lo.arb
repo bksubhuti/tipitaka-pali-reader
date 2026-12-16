@@ -247,6 +247,7 @@
   "stepWarningReset": "5. ເພື່ອຍົກເລີກການຕິດຕັ້ງນີ້, ທ່ານຈະຕ້ອງຣີເຊັດຂໍ້ມູນທັງໝົດ ແລະ ບຸກມາກຂອງທ່ານຈະຖືກລຶບອອກ ຍົກເວັ້ນແຕ່ໄດ້ສຳຮອງຂໍ້ມູນໄວ້.",
   "installEnglishTranslations": "ຕິດຕັ້ງການແປພາສາອັງກິດ",
   "boldPaliText": "ຕົວອັກສອນບາລີເຂັ້ມ",
+  "italicTranslation": "ຄຳແປຕົວເອນ",
   "paliOnly": "ສະເພາະບາລີ",
   "paliAndTranslation": "ບາລີ ແລະ ຄໍາແປ",
   "translationOnly": "ສະເພາະຄໍາແປ",

@@ -297,6 +297,26 @@ class _ViewSettingsViewState extends State<ViewSettingsView> {
                 contentPadding: EdgeInsets.zero,
               ),
             ),
+
+          // With a translation on screen, on this page only: the quick view
+          // keeps to the common switches.
+          if (shown.shownLanguages.isNotEmpty && !widget.isMobilePopup)
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: CheckboxListTile(
+                title: Text(AppLocalizations.of(context)!.italicTranslation),
+                value: context.watch<ThemeChangeNotifier>().isTranslationItalic,
+                onChanged: (bool? value) {
+                  if (value != null) {
+                    context
+                        .read<ThemeChangeNotifier>()
+                        .onChangeIsTranslationItalic(value);
+                  }
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
         ],
       ),
     );

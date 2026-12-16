@@ -1101,6 +1101,8 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
 
     // Prepare Base Styles
     final String boldStyle = Prefs.isPaliBold ? "font-weight:bold; " : "";
+    final String translationFontStyle =
+        Prefs.isTranslationItalic ? 'italic' : 'normal';
 
     // The redesign's translation: TPR Serif italic at 16/21 of the Pāḷi,
     // indented under it, a little below it and well clear of the next
@@ -1109,7 +1111,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
     final sideBySide = content.contains(SideBySide.rowBreak);
     final translationStyle = showTranslation
         ? "font-size: 0.76em; color: ${_toCssHex(translationColorInt)};"
-            " font-style: italic; font-weight: normal; font-family: 'TPR Serif';"
+            " font-style: $translationFontStyle; font-weight: normal; font-family: 'TPR Serif';"
             "${sideBySide || !showPali ? '' : ' display: block; margin: 4px 0 1.3em 15px;'}"
         : "display: none;";
 
@@ -1135,7 +1137,7 @@ class _PaliPageWidgetState extends State<PaliPageWidget> {
       // first of two margins was the one kept.
       'heading_translation': showTranslation
           ? "font-size: 0.76em; color: ${_toCssHex(translationColorInt)};"
-              " font-style: italic; font-weight: normal;"
+              " font-style: $translationFontStyle; font-weight: normal;"
               " font-family: 'TPR Serif'; display: block; margin: 2px 0 0 0;"
           : 'display: none;',
       'english_text': translationStyle,

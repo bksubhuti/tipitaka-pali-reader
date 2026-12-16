@@ -246,6 +246,7 @@
   "stepWarningReset": "5. Чтобы отменить это, вам нужно будет сбросить все данные, и вы потеряете свои закладки, если не сделали резервную копию.",
   "installEnglishTranslations": "Установить английские переводы",
   "boldPaliText": "Жирный текст пали",
+  "italicTranslation": "Перевод курсивом",
   "paliOnly": "Только пали",
   "paliAndTranslation": "Пали и перевод",
   "translationOnly": "Только перевод",

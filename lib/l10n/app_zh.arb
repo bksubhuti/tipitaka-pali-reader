@@ -247,6 +247,7 @@
   "stepWarningReset": "5. 若要撤销此操作，您需要重置所有数据，除非已备份，否则将丢失书签。",
   "installEnglishTranslations": "安装英文翻译",
   "boldPaliText": "加粗巴利文",
+  "italicTranslation": "译文斜体",
   "paliOnly": "仅巴利文",
   "paliAndTranslation": "巴利文与翻译",
   "translationOnly": "仅翻译",

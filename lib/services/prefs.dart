@@ -126,6 +126,7 @@ const String languageChoiceMadePref = "languageChoiceMade";
 const String translationTermsAcceptedPref = "translationTermsAccepted";
 const String textDisplayModePref = "textDisplayMode";
 const String isPaliBoldPref = "isPaliBold";
+const String isTranslationItalicPref = "isTranslationItalic";
 const String sideBySidePref = "sideBySide";
 const String xrayPref = "xray";
 const String copyFormattedPref = "copyFormatted";
@@ -222,6 +223,8 @@ const TextDisplayMode defaultTextDisplayMode =
     TextDisplayMode.paliAndTranslation; // Default to Pali & Translation
 const bool defaultIsPaliBold =
     false; // Defaulting to true to match current behavior
+// The look's translations are italic; a reader may turn that off.
+const bool defaultIsTranslationItalic = true;
 const bool defaultSangahaFixed = false;
 const bool defaultHideTranslationNag = false;
 const bool defaultHideAiSearchNag = false;
@@ -856,6 +859,11 @@ class Prefs {
       instance.getBool(isPaliBoldPref) ?? defaultIsPaliBold;
 
   static set isPaliBold(bool value) => instance.setBool(isPaliBoldPref, value);
+
+  static bool get isTranslationItalic =>
+      instance.getBool(isTranslationItalicPref) ?? defaultIsTranslationItalic;
+  static set isTranslationItalic(bool value) =>
+      instance.setBool(isTranslationItalicPref, value);
 
   /// The Pāḷi and the first translation shown in two columns, rather than
   /// the translation under each sentence.

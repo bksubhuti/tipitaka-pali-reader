@@ -253,6 +253,7 @@
   "stepWarningReset": "5. To undo this, you will need to reset all data and lose your bookmarks unless backed up.",
   "installEnglishTranslations": "Install English Translations",
   "boldPaliText": "Bold Pāḷi Text",
+  "italicTranslation": "Italic translation",
   "paliOnly": "Pāḷi Only",
   "paliAndTranslation": "Pāḷi & Translation",
   "translationOnly": "Translation Only",

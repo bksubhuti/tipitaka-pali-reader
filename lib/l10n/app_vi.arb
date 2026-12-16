@@ -246,6 +246,7 @@
   "stepWarningReset": "5. Để hoàn tác việc này, bạn sẽ cần đặt lại tất cả dữ liệu và sẽ mất các dấu trang trừ khi đã được sao lưu.",
   "installEnglishTranslations": "Cài đặt bản dịch tiếng Anh",
   "boldPaliText": "Văn bản Pāḷi in đậm",
+  "italicTranslation": "Bản dịch in nghiêng",
   "paliOnly": "Chỉ Pāḷi",
   "paliAndTranslation": "Pāḷi và Bản dịch",
   "translationOnly": "Chỉ Bản dịch",

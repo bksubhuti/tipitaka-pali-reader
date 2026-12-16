@@ -249,6 +249,7 @@
   "stepWarningReset": "5. මෙය ඉවත් කිරීමට නම්, ඔබට සියලු දත්ත යළි පිහිටුවීමට (reset) සිදුවන අතර උපස්ථ කර නොමැති නම් ඔබේ පිටුසන් (bookmarks) නැති වී යනු ඇත.",
   "installEnglishTranslations": "ඉංග්‍රීසි පරිවර්තන ස්ථාපනය කරන්න",
   "boldPaliText": "පාලි පෙළ තද අකුරින්",
+  "italicTranslation": "පරිවර්තනය ඇල අකුරින්",
   "paliOnly": "පාලි පමණක්",
   "paliAndTranslation": "පාලි සහ පරිවර්තනය",
   "translationOnly": "පරිවර්තනය පමණක්",

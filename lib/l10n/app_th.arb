@@ -247,6 +247,7 @@
   "stepWarningReset": "5. หากต้องการยกเลิกสิ่งนี้ คุณต้องรีเซ็ตข้อมูลทั้งหมด และคุณจะสูญเสียบุ๊กมาร์กหากไม่ได้สำรองข้อมูลไว้",
   "installEnglishTranslations": "ติดตั้งคำแปลภาษาอังกฤษ",
   "boldPaliText": "ข้อความบาลีตัวหนา",
+  "italicTranslation": "คำแปลตัวเอียง",
   "paliOnly": "เฉพาะบาลี",
   "paliAndTranslation": "บาลีและคำแปล",
   "translationOnly": "เฉพาะคำแปล",

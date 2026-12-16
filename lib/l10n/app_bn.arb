@@ -247,6 +247,7 @@
   "stepWarningReset": "৬. এটি পূর্বাবস্থায় ফেরাতে, আপনাকে সমস্ত ডেটা রিসেট করতে হবে এবং ব্যাকআপ না থাকলে আপনার বুকমার্কগুলি হারিয়ে যাবে।",
   "installEnglishTranslations": "ইংরেজি অনুবাদ ইনস্টল করুন",
   "boldPaliText": "বোল্ড পালি টেক্সট",
+  "italicTranslation": "অনুবাদ ইটালিক",
   "paliOnly": "শুধুমাত্র পালি",
   "paliAndTranslation": "পালি এবং অনুবাদ",
   "translationOnly": "শুধুমাত্র অনুবাদ",

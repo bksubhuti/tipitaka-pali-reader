@@ -247,6 +247,7 @@
   "stepWarningReset": "5. ដើម្បីត្រឡប់ដើមវិញ អ្នកត្រូវកំណត់ទិន្នន័យឡើងវិញទាំងអស់ ហើយនឹងបាត់បង់ចំណាំ (Bookmarks) ប្រសិនបើមិនបាន Backup ទុក។",
   "installEnglishTranslations": "ដំឡើងការបកប្រែភាសាអង់គ្លេស",
   "boldPaliText": "អក្សរបាលីដិត",
+  "italicTranslation": "ការបកប្រែជាអក្សរទ្រេត",
   "paliOnly": "បាលីសុទ្ធ",
   "paliAndTranslation": "បាលី និងការបកប្រែ",
   "translationOnly": "ការបកប្រែសុទ្ធ",
