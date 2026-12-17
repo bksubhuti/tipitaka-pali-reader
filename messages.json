@@ -21,21 +21,21 @@
     ]
   },
   "android": {
-    "currentVersion": "3.1.13+144",
+    "currentVersion": "3.2.0+145",
     "message": "Download in the Play Store",
     "messageDate": "20250507",
     "peuDate": "March, 2025",
     "dpdDate": "March, 2025"
   },
   "windows": {
-    "currentVersion": "3.1.13+144",
+    "currentVersion": "3.2.0+145",
     "message": "Build 85 in MS App Store and github repo as exe",
     "messageDate": "20250507",
     "peuDate": "March, 2025",
     "dpdDate": "March, 2025"
   },
   "linux": {
-    "currentVersion": "3.1.13+144",
+    "currentVersion": "3.2.0+145",
     "message": "Appimage build 85  Appimage and Flatpak",
     "messageDate": "20250507",
     "peuDate": "March, 2025",
